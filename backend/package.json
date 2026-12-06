@@ -1,0 +1,15 @@
+
+{
+  "//": "type -> module permite utilizar JavaScript ES Modules (import y export) en los archivos .js. | dev -> node --watch server.mjs permite reiniciar automáticamente el servidor cuando modificamos sus archivos.",
+  "name": "personal-item-inventory-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs"
+  }
+}
+
+
+
