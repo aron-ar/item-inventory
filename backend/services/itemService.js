@@ -231,3 +231,64 @@ export async function updateItem(userId, itemId, input) {
 
   return updatedItem;
 }
+
+
+
+
+
+
+
+
+export async function deleteItem(userId, itemId) {
+  let deletedItem;
+
+  await updateData((data) => {
+    // Verificar que el usuario existe
+    const userExists = data.users.some(
+      (user) => user.id === userId
+    );
+
+    if (!userExists) {
+      throw new Error("USER_NOT_FOUND");
+    }
+
+    // Encuentra el artículo
+    const itemIndex = data.items.findIndex(
+      (item) => item.id === itemId
+    );
+
+    if (itemIndex === -1) {
+      throw new Error("ITEM_NOT_FOUND");
+    }
+
+    const item = data.items[itemIndex];
+
+    // Verificar la propiedad
+    if (item.ownerId !== userId) {
+      throw new Error("ACCESS_DENIED");
+    }
+
+    // Conserva el elemento eliminado para la respuesta.
+    deletedItem = item;
+
+    // Eliminar el elemento
+    data.items.splice(itemIndex, 1);
+
+    // Eliminar todas las notas relacionadas
+    data.notes = data.notes.filter(
+      (note) => note.itemId !== itemId
+    );
+
+    // Eliminar todos los enlaces públicos relacionados
+    data.publicLinks = data.publicLinks.filter(
+      (link) => link.itemId !== itemId
+    );
+
+    // Eliminar todas las relaciones de uso compartido
+    data.itemShares = data.itemShares.filter(
+      (share) => share.itemId !== itemId
+    );
+  });
+
+  return deletedItem;
+}
