@@ -83,3 +83,51 @@ export async function getGroups(userId) {
     (group) => group.ownerId === userId
   );
 }
+
+
+
+
+
+
+
+export async function getGroupById(userId, groupId) {
+  // Consulta los datos más recientes
+  const data = await getData();
+
+  // Verificar que el usuario existe
+  const userExists = data.users.some(
+    (user) => user.id === userId
+  );
+
+  if (!userExists) {
+    throw new Error("USER_NOT_FOUND");
+  }
+
+  // Encuentra el grupo solicitado
+  const group = data.groups.find(
+    (group) => group.id === groupId
+  );
+
+  if (!group) {
+    throw new Error("GROUP_NOT_FOUND");
+  }
+
+  // Permitir el acceso al propietario del grupo
+  if (group.ownerId === userId) {
+    return group;
+  }
+
+  // Comprueba si el usuario es miembro de un grupo
+  const isMember = data.groupMembers.some(
+    (member) =>
+      member.groupId === groupId &&
+      member.userId === userId
+  );
+
+  if (!isMember) {
+    throw new Error("ACCESS_DENIED");
+  }
+
+  // Devuelve el grupo si el usuario es miembro
+  return group;
+}
