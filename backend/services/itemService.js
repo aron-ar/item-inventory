@@ -113,7 +113,6 @@ export async function getItemById(userId, itemId) {
   }
 
   // Comprobar el acceso a través de grupos compartidos
-
   //data.itemShares.some -> comprueba si existe al menos una relación de compartición que permita al usuario acceder al objeto. Dentro de esa comprobación verificamos si el usuario es propietario del grupo o miembro del mismo.
   const hasGroupAccess = data.itemShares.some((share) => {
     if (share.itemId !== itemId) {
@@ -147,4 +146,88 @@ export async function getItemById(userId, itemId) {
 
   // Devuelva el artículo autorizado
   return item;
+}
+
+
+
+
+
+
+export async function updateItem(userId, itemId, input) {
+  let updatedItem;
+
+  await updateData((data) => {
+    // Verificar que el usuario existe
+    const userExists = data.users.some(
+      (user) => user.id === userId
+    );
+
+    if (!userExists) {
+      throw new Error("USER_NOT_FOUND");
+    }
+
+    // Encuentra el artículo
+    const item = data.items.find(
+      (item) => item.id === itemId
+    );
+
+    if (!item) {
+      throw new Error("ITEM_NOT_FOUND");
+    }
+
+    // Verificar la propiedad
+    if (item.ownerId !== userId) {
+      throw new Error("ACCESS_DENIED");
+    }
+
+    // Verifica la versión del elemento (control de versiones)
+    // Si alguien modificó el objeto después de que el usuario lo consultó, los timestamps ya no coincidirán. La actualización se rechazará y no se sobrescribirán los cambios anteriores.
+    if (
+      typeof input.expectedUpdatedAt !== "string" ||
+      input.expectedUpdatedAt !== item.updatedAt
+    ) {
+      throw new Error("ITEM_VERSION_CONFLICT");
+    }
+
+    // Validar los datos del nuevo elemento
+    const errors = validateItemInput(input, data.categories);
+
+    if (errors.length > 0) {
+      const error = new Error("INVALID_ITEM_DATA");
+      error.details = errors;
+      throw error;
+    }
+
+    // Normalizar los campos opcionales
+    const itemData = {
+      name: input.name.trim(),
+      description: input.description?.trim() || null,
+      categoryId: input.categoryId,
+      location: input.location.trim(),
+      quantity: input.quantity,
+      brand: input.brand?.trim() || null,
+      model: input.model?.trim() || null,
+      condition: input.condition,
+      managementDecision: input.managementDecision,
+      purchaseDate: input.purchaseDate || null,
+      purchasePrice: input.purchasePrice ?? null,
+      purchaseCurrency: input.purchaseCurrency ?? null
+    };
+
+    // Actualiza el elemento conservando su identidad
+    updatedItem = {
+      ...item,
+      ...itemData,
+      updatedAt: new Date().toISOString()
+    };
+
+    // Reemplaza el elemento existente
+    const itemIndex = data.items.findIndex(
+      (currentItem) => currentItem.id === itemId
+    );
+
+    data.items[itemIndex] = updatedItem;
+  });
+
+  return updatedItem;
 }
