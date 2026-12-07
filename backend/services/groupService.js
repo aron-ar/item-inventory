@@ -546,3 +546,74 @@ export async function rejectInvitation(userId, invitationId) {
 
   return rejectedInvitation;
 }
+
+
+
+
+
+export async function removeGroupMember(userId, groupId, targetUserId) {
+  await updateData((data) => {
+    // Validar al solicitante
+    const requesterExists = data.users.some(
+      (user) => user.id === userId
+    );
+
+    if (!requesterExists) {
+      throw new Error("USER_NOT_FOUND");
+    }
+
+    // Validar grupo
+    const group = data.groups.find(
+      (group) => group.id === groupId
+    );
+
+    if (!group) {
+      throw new Error("GROUP_NOT_FOUND");
+    }
+
+    // Validar usuario objetivo
+    const targetUserExists = data.users.some(
+      (user) => user.id === targetUserId
+    );
+
+    if (!targetUserExists) {
+      throw new Error("USER_NOT_FOUND");
+    }
+
+    // Evitar la eliminación del propietario del grupo
+    if (targetUserId === group.ownerId) {
+      throw new Error("GROUP_OWNER_CANNOT_BE_REMOVED");
+    }
+
+    // Comprobar los permisos del solicitante
+    // identificar si quien realiza la operación es el propietario del grupo
+    const isGroupOwner = group.ownerId === userId;
+    // Identificación de una salida voluntaria
+    const isLeavingOwnMembership = userId === targetUserId;
+
+
+    //Garantiza que un miembro no pueda retirar a otro miembro
+    if (!isGroupOwner && !isLeavingOwnMembership) {
+      throw new Error("ACCESS_DENIED");
+    }
+
+    // Encontrar la membresía objetivo
+    const membershipIndex = data.groupMembers.findIndex(
+      (member) =>
+        member.groupId === groupId &&
+        member.userId === targetUserId
+    );
+
+    if (membershipIndex === -1) {
+      throw new Error("MEMBER_NOT_FOUND");
+    }
+
+    // Eliminar la membresía
+    data.groupMembers.splice(membershipIndex, 1);
+  });
+
+  return {
+    groupId,
+    userId: targetUserId
+  };
+}
