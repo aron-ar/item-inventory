@@ -407,3 +407,90 @@ export async function getInvitations(userId) {
 
   return invitations;
 }
+
+
+
+
+
+
+
+
+
+
+export async function acceptInvitation(userId, invitationId) {
+  let acceptedInvitation;
+
+  await updateData((data) => {
+    // Verificar que el usuario existe
+    const userExists = data.users.some(
+      (user) => user.id === userId
+    );
+
+    if (!userExists) {
+      throw new Error("USER_NOT_FOUND");
+    }
+
+    // Encuentra la invitación
+    const invitationIndex = data.groupInvitations.findIndex(
+      (invitation) => invitation.id === invitationId
+    );
+
+    if (invitationIndex === -1) {
+      throw new Error("INVITATION_NOT_FOUND");
+    }
+
+    const invitation = data.groupInvitations[invitationIndex];
+
+    // Verifica que el usuario sea el destinatario invitado.
+    if (invitation.invitedUserId !== userId) {
+      throw new Error("ACCESS_DENIED");
+    }
+
+    // Verifica que la invitación esté pendiente
+    if (invitation.status !== "pending") {
+      throw new Error("INVITATION_NOT_PENDING");
+    }
+
+    // Verifica que el grupo exista
+    const groupExists = data.groups.some(
+      (group) => group.id === invitation.groupId
+    );
+
+    if (!groupExists) {
+      throw new Error("GROUP_NOT_FOUND");
+    }
+
+    // Evitar membresías duplicadas
+    const alreadyMember = data.groupMembers.some(
+      (member) =>
+        member.groupId === invitation.groupId &&
+        member.userId === userId
+    );
+
+    if (alreadyMember) {
+      throw new Error("USER_ALREADY_MEMBER");
+    }
+
+    // Prepara la marca de tiempo de aceptación
+    const respondedAt = new Date().toISOString();
+
+    // Actualiza la invitación
+    acceptedInvitation = {
+      ...invitation,
+      status: "accepted",
+      respondedAt
+    };
+
+    data.groupInvitations[invitationIndex] = acceptedInvitation;
+
+    // Crea la pertenencia al grupo
+    data.groupMembers.push({
+      id: randomUUID(),
+      groupId: invitation.groupId,
+      userId,
+      joinedAt: respondedAt
+    });
+  });
+
+  return acceptedInvitation;
+}
