@@ -1,6 +1,6 @@
 
 import { randomUUID } from "node:crypto";
-import { updateData } from "../data/dataManager.js";
+import { getData, updateData } from "../data/dataManager.js";
 
 export async function createGroup(userId, input) {
   let createdGroup;
@@ -58,4 +58,28 @@ export async function createGroup(userId, input) {
   });
 
   return createdGroup;
+}
+
+
+
+
+
+
+export async function getGroups(userId) {
+  // Consulta los datos más recientes
+  const data = await getData();
+
+  // Verificar que el usuario existe
+  const userExists = data.users.some(
+    (user) => user.id === userId
+  );
+
+  if (!userExists) {
+    throw new Error("USER_NOT_FOUND");
+  }
+
+  // Devolver solo grupos propiedad del usuario
+  return data.groups.filter(
+    (group) => group.ownerId === userId
+  );
 }
