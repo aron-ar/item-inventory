@@ -494,3 +494,55 @@ export async function acceptInvitation(userId, invitationId) {
 
   return acceptedInvitation;
 }
+
+
+
+
+
+
+export async function rejectInvitation(userId, invitationId) {
+  let rejectedInvitation;
+
+  await updateData((data) => {
+    // Verificar que el usuario existe
+    const userExists = data.users.some(
+      (user) => user.id === userId
+    );
+
+    if (!userExists) {
+      throw new Error("USER_NOT_FOUND");
+    }
+
+    // Encuentra la invitación
+    const invitationIndex = data.groupInvitations.findIndex(
+      (invitation) => invitation.id === invitationId
+    );
+
+    if (invitationIndex === -1) {
+      throw new Error("INVITATION_NOT_FOUND");
+    }
+
+    const invitation = data.groupInvitations[invitationIndex];
+
+    // Verifica que el usuario sea el destinatario invitado.
+    if (invitation.invitedUserId !== userId) {
+      throw new Error("ACCESS_DENIED");
+    }
+
+    // Verifica que la invitación esté pendiente
+    if (invitation.status !== "pending") {
+      throw new Error("INVITATION_NOT_PENDING");
+    }
+
+    // Actualiza la invitación
+    rejectedInvitation = {
+      ...invitation,
+      status: "rejected",
+      respondedAt: new Date().toISOString()
+    };
+
+    data.groupInvitations[invitationIndex] = rejectedInvitation;
+  });
+
+  return rejectedInvitation;
+}
