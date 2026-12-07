@@ -1,8 +1,13 @@
 
 // Crea un servidor HTTP
 import { createServer } from "node:http";
+import { initializeData } from "./data/dataManager.js";
 
 const PORT = 3000;
+
+// Inicialice los datos persistentes antes de iniciar el servidor.
+await initializeData();
+
 
 /*req -> Contiene información de la solicitud recibida
 res -> Permite construir la respuesta

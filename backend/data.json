@@ -1,0 +1,802 @@
+{
+  "users": [
+    {
+      "id": "user-001",
+      "displayName": "User1",
+      "createdAt": "2026-12-06T18:52:22.074Z"
+    },
+    {
+      "id": "user-002",
+      "displayName": "User2",
+      "createdAt": "2026-12-06T18:52:22.074Z"
+    },
+    {
+      "id": "user-003",
+      "displayName": "User3",
+      "createdAt": "2026-12-06T18:52:22.074Z"
+    }
+  ],
+  "items": [],
+  "groups": [],
+  "groupMembers": [],
+  "groupInvitations": [],
+  "itemShares": [],
+  "notes": [],
+  "publicLinks": [],
+  "categories": [
+    {
+      "id": "vehicles",
+      "name": "Vehicles",
+      "parentId": null,
+      "sortOrder": 1
+    },
+    {
+      "id": "vehicles-cars",
+      "name": "Cars",
+      "parentId": "vehicles",
+      "sortOrder": 1
+    },
+    {
+      "id": "vehicles-motorcycles",
+      "name": "Motorcycles",
+      "parentId": "vehicles",
+      "sortOrder": 2
+    },
+    {
+      "id": "vehicles-bicycles",
+      "name": "Bicycles",
+      "parentId": "vehicles",
+      "sortOrder": 3
+    },
+    {
+      "id": "vehicles-scooters-and-e-bikes",
+      "name": "Scooters and E-bikes",
+      "parentId": "vehicles",
+      "sortOrder": 4
+    },
+    {
+      "id": "vehicles-boats-and-watercraft",
+      "name": "Boats and Watercraft",
+      "parentId": "vehicles",
+      "sortOrder": 5
+    },
+    {
+      "id": "vehicles-motorhomes-and-campers",
+      "name": "Motorhomes and Campers",
+      "parentId": "vehicles",
+      "sortOrder": 6
+    },
+    {
+      "id": "vehicles-parts-and-accessories",
+      "name": "Parts and Accessories",
+      "parentId": "vehicles",
+      "sortOrder": 7
+    },
+    {
+      "id": "electronics",
+      "name": "Electronics",
+      "parentId": null,
+      "sortOrder": 2
+    },
+    {
+      "id": "electronics-audio",
+      "name": "Audio",
+      "parentId": "electronics",
+      "sortOrder": 1
+    },
+    {
+      "id": "electronics-computers",
+      "name": "Computers",
+      "parentId": "electronics",
+      "sortOrder": 2
+    },
+    {
+      "id": "electronics-phones",
+      "name": "Phones",
+      "parentId": "electronics",
+      "sortOrder": 3
+    },
+    {
+      "id": "electronics-cameras",
+      "name": "Cameras",
+      "parentId": "electronics",
+      "sortOrder": 4
+    },
+    {
+      "id": "electronics-wearables",
+      "name": "Wearables",
+      "parentId": "electronics",
+      "sortOrder": 5
+    },
+    {
+      "id": "electronics-video-games",
+      "name": "Video Games",
+      "parentId": "electronics",
+      "sortOrder": 6
+    },
+    {
+      "id": "electronics-smart-home",
+      "name": "Smart Home",
+      "parentId": "electronics",
+      "sortOrder": 7
+    },
+    {
+      "id": "electronics-tvs-and-displays",
+      "name": "TVs and Displays",
+      "parentId": "electronics",
+      "sortOrder": 8
+    },
+    {
+      "id": "electronics-cables-and-chargers",
+      "name": "Cables and Chargers",
+      "parentId": "electronics",
+      "sortOrder": 9
+    },
+    {
+      "id": "electronics-batteries",
+      "name": "Batteries",
+      "parentId": "electronics",
+      "sortOrder": 10
+    },
+    {
+      "id": "tools",
+      "name": "Tools",
+      "parentId": null,
+      "sortOrder": 3
+    },
+    {
+      "id": "tools-hand-tools",
+      "name": "Hand Tools",
+      "parentId": "tools",
+      "sortOrder": 1
+    },
+    {
+      "id": "tools-power-tools",
+      "name": "Power Tools",
+      "parentId": "tools",
+      "sortOrder": 2
+    },
+    {
+      "id": "tools-measuring-tools",
+      "name": "Measuring Tools",
+      "parentId": "tools",
+      "sortOrder": 3
+    },
+    {
+      "id": "tools-automotive-tools",
+      "name": "Automotive Tools",
+      "parentId": "tools",
+      "sortOrder": 4
+    },
+    {
+      "id": "appliances",
+      "name": "Appliances",
+      "parentId": null,
+      "sortOrder": 4
+    },
+    {
+      "id": "appliances-kitchen-appliances",
+      "name": "Kitchen Appliances",
+      "parentId": "appliances",
+      "sortOrder": 1
+    },
+    {
+      "id": "appliances-laundry-appliances",
+      "name": "Laundry Appliances",
+      "parentId": "appliances",
+      "sortOrder": 2
+    },
+    {
+      "id": "appliances-climate-control",
+      "name": "Climate Control",
+      "parentId": "appliances",
+      "sortOrder": 3
+    },
+    {
+      "id": "appliances-vacuums-and-cleaning",
+      "name": "Vacuums and Cleaning",
+      "parentId": "appliances",
+      "sortOrder": 4
+    },
+    {
+      "id": "furniture",
+      "name": "Furniture",
+      "parentId": null,
+      "sortOrder": 5
+    },
+    {
+      "id": "furniture-seating",
+      "name": "Seating",
+      "parentId": "furniture",
+      "sortOrder": 1
+    },
+    {
+      "id": "furniture-tables-and-desks",
+      "name": "Tables and Desks",
+      "parentId": "furniture",
+      "sortOrder": 2
+    },
+    {
+      "id": "furniture-storage",
+      "name": "Storage",
+      "parentId": "furniture",
+      "sortOrder": 3
+    },
+    {
+      "id": "furniture-beds-and-mattresses",
+      "name": "Beds and Mattresses",
+      "parentId": "furniture",
+      "sortOrder": 4
+    },
+    {
+      "id": "furniture-outdoor-furniture",
+      "name": "Outdoor Furniture",
+      "parentId": "furniture",
+      "sortOrder": 5
+    },
+    {
+      "id": "sports-and-recreation",
+      "name": "Sports and Recreation",
+      "parentId": null,
+      "sortOrder": 6
+    },
+    {
+      "id": "sports-and-recreation-sports-equipment",
+      "name": "Sports Equipment",
+      "parentId": "sports-and-recreation",
+      "sortOrder": 1
+    },
+    {
+      "id": "sports-and-recreation-outdoor-recreation",
+      "name": "Outdoor Recreation",
+      "parentId": "sports-and-recreation",
+      "sortOrder": 2
+    },
+    {
+      "id": "sports-and-recreation-team-sports",
+      "name": "Team Sports",
+      "parentId": "sports-and-recreation",
+      "sortOrder": 3
+    },
+    {
+      "id": "sports-and-recreation-water-sports",
+      "name": "Water Sports",
+      "parentId": "sports-and-recreation",
+      "sortOrder": 4
+    },
+    {
+      "id": "sports-and-recreation-winter-sports",
+      "name": "Winter Sports",
+      "parentId": "sports-and-recreation",
+      "sortOrder": 5
+    },
+    {
+      "id": "sports-and-recreation-camping-and-hiking",
+      "name": "Camping and Hiking",
+      "parentId": "sports-and-recreation",
+      "sortOrder": 6
+    },
+    {
+      "id": "music-and-instruments",
+      "name": "Music and Instruments",
+      "parentId": null,
+      "sortOrder": 7
+    },
+    {
+      "id": "music-and-instruments-guitars",
+      "name": "Guitars",
+      "parentId": "music-and-instruments",
+      "sortOrder": 1
+    },
+    {
+      "id": "music-and-instruments-keyboards-and-pianos",
+      "name": "Keyboards and Pianos",
+      "parentId": "music-and-instruments",
+      "sortOrder": 2
+    },
+    {
+      "id": "music-and-instruments-drums-and-percussion",
+      "name": "Drums and Percussion",
+      "parentId": "music-and-instruments",
+      "sortOrder": 3
+    },
+    {
+      "id": "music-and-instruments-wind-instruments",
+      "name": "Wind Instruments",
+      "parentId": "music-and-instruments",
+      "sortOrder": 4
+    },
+    {
+      "id": "music-and-instruments-dj-and-production",
+      "name": "DJ and Production",
+      "parentId": "music-and-instruments",
+      "sortOrder": 5
+    },
+    {
+      "id": "music-and-instruments-recording-equipment",
+      "name": "Recording Equipment",
+      "parentId": "music-and-instruments",
+      "sortOrder": 6
+    },
+    {
+      "id": "home-and-garden",
+      "name": "Home and Garden",
+      "parentId": null,
+      "sortOrder": 8
+    },
+    {
+      "id": "home-and-garden-decor",
+      "name": "Decor",
+      "parentId": "home-and-garden",
+      "sortOrder": 1
+    },
+    {
+      "id": "home-and-garden-lighting",
+      "name": "Lighting",
+      "parentId": "home-and-garden",
+      "sortOrder": 2
+    },
+    {
+      "id": "home-and-garden-plants-and-gardening",
+      "name": "Plants and Gardening",
+      "parentId": "home-and-garden",
+      "sortOrder": 3
+    },
+    {
+      "id": "home-and-garden-outdoor-living",
+      "name": "Outdoor Living",
+      "parentId": "home-and-garden",
+      "sortOrder": 4
+    },
+    {
+      "id": "home-and-garden-kitchen-utensils",
+      "name": "Kitchen Utensils",
+      "parentId": "home-and-garden",
+      "sortOrder": 5
+    },
+    {
+      "id": "home-and-garden-office-and-stationery",
+      "name": "Office and Stationery",
+      "parentId": "home-and-garden",
+      "sortOrder": 6
+    },
+    {
+      "id": "home-and-garden-bedding-and-home-textiles",
+      "name": "Bedding and Home Textiles",
+      "parentId": "home-and-garden",
+      "sortOrder": 7
+    },
+    {
+      "id": "books-and-media",
+      "name": "Books and Media",
+      "parentId": null,
+      "sortOrder": 9
+    },
+    {
+      "id": "books-and-media-books",
+      "name": "Books",
+      "parentId": "books-and-media",
+      "sortOrder": 1
+    },
+    {
+      "id": "books-and-media-movies-and-tv",
+      "name": "Movies and TV",
+      "parentId": "books-and-media",
+      "sortOrder": 2
+    },
+    {
+      "id": "books-and-media-music-albums",
+      "name": "Music Albums",
+      "parentId": "books-and-media",
+      "sortOrder": 3
+    },
+    {
+      "id": "books-and-media-video-games",
+      "name": "Video Games",
+      "parentId": "books-and-media",
+      "sortOrder": 4
+    },
+    {
+      "id": "books-and-media-vinyl-records",
+      "name": "Vinyl Records",
+      "parentId": "books-and-media",
+      "sortOrder": 5
+    },
+    {
+      "id": "clothing-and-fashion",
+      "name": "Clothing and Fashion",
+      "parentId": null,
+      "sortOrder": 10
+    },
+    {
+      "id": "clothing-and-fashion-t-shirts-and-tops",
+      "name": "T-shirts and Tops",
+      "parentId": "clothing-and-fashion",
+      "sortOrder": 1
+    },
+    {
+      "id": "clothing-and-fashion-pants",
+      "name": "Pants",
+      "parentId": "clothing-and-fashion",
+      "sortOrder": 2
+    },
+    {
+      "id": "clothing-and-fashion-outerwear",
+      "name": "Outerwear",
+      "parentId": "clothing-and-fashion",
+      "sortOrder": 3
+    },
+    {
+      "id": "clothing-and-fashion-footwear",
+      "name": "Footwear",
+      "parentId": "clothing-and-fashion",
+      "sortOrder": 4
+    },
+    {
+      "id": "clothing-and-fashion-bags-and-luggage",
+      "name": "Bags and Luggage",
+      "parentId": "clothing-and-fashion",
+      "sortOrder": 5
+    },
+    {
+      "id": "clothing-and-fashion-dresses-and-jumpsuits",
+      "name": "Dresses and Jumpsuits",
+      "parentId": "clothing-and-fashion",
+      "sortOrder": 6
+    },
+    {
+      "id": "clothing-and-fashion-sportswear",
+      "name": "Sportswear",
+      "parentId": "clothing-and-fashion",
+      "sortOrder": 7
+    },
+    {
+      "id": "clothing-and-fashion-swimwear",
+      "name": "Swimwear",
+      "parentId": "clothing-and-fashion",
+      "sortOrder": 8
+    },
+    {
+      "id": "clothing-and-fashion-underwear-and-socks",
+      "name": "Underwear and Socks",
+      "parentId": "clothing-and-fashion",
+      "sortOrder": 9
+    },
+    {
+      "id": "clothing-and-fashion-sleepwear-and-loungewear",
+      "name": "Sleepwear and Loungewear",
+      "parentId": "clothing-and-fashion",
+      "sortOrder": 10
+    },
+    {
+      "id": "toys-and-games",
+      "name": "Toys and Games",
+      "parentId": null,
+      "sortOrder": 11
+    },
+    {
+      "id": "toys-and-games-board-games",
+      "name": "Board Games",
+      "parentId": "toys-and-games",
+      "sortOrder": 1
+    },
+    {
+      "id": "toys-and-games-action-figures",
+      "name": "Action Figures",
+      "parentId": "toys-and-games",
+      "sortOrder": 2
+    },
+    {
+      "id": "toys-and-games-building-sets",
+      "name": "Building Sets",
+      "parentId": "toys-and-games",
+      "sortOrder": 3
+    },
+    {
+      "id": "toys-and-games-puzzles",
+      "name": "Puzzles",
+      "parentId": "toys-and-games",
+      "sortOrder": 4
+    },
+    {
+      "id": "toys-and-games-educational-toys",
+      "name": "Educational Toys",
+      "parentId": "toys-and-games",
+      "sortOrder": 5
+    },
+    {
+      "id": "arts-and-crafts",
+      "name": "Arts and Crafts",
+      "parentId": null,
+      "sortOrder": 12
+    },
+    {
+      "id": "arts-and-crafts-drawing-and-painting",
+      "name": "Drawing and Painting",
+      "parentId": "arts-and-crafts",
+      "sortOrder": 1
+    },
+    {
+      "id": "arts-and-crafts-sculpting-and-modeling",
+      "name": "Sculpting and Modeling",
+      "parentId": "arts-and-crafts",
+      "sortOrder": 2
+    },
+    {
+      "id": "arts-and-crafts-sewing-and-textiles",
+      "name": "Sewing and Textiles",
+      "parentId": "arts-and-crafts",
+      "sortOrder": 3
+    },
+    {
+      "id": "arts-and-crafts-craft-supplies",
+      "name": "Craft Supplies",
+      "parentId": "arts-and-crafts",
+      "sortOrder": 4
+    },
+    {
+      "id": "jewelry-and-accessories",
+      "name": "Jewelry and Accessories",
+      "parentId": null,
+      "sortOrder": 13
+    },
+    {
+      "id": "jewelry-and-accessories-watches",
+      "name": "Watches",
+      "parentId": "jewelry-and-accessories",
+      "sortOrder": 1
+    },
+    {
+      "id": "jewelry-and-accessories-rings-and-necklaces",
+      "name": "Rings and Necklaces",
+      "parentId": "jewelry-and-accessories",
+      "sortOrder": 2
+    },
+    {
+      "id": "jewelry-and-accessories-bracelets",
+      "name": "Bracelets",
+      "parentId": "jewelry-and-accessories",
+      "sortOrder": 3
+    },
+    {
+      "id": "jewelry-and-accessories-fashion-accessories",
+      "name": "Fashion Accessories",
+      "parentId": "jewelry-and-accessories",
+      "sortOrder": 4
+    },
+    {
+      "id": "pets",
+      "name": "Pets",
+      "parentId": null,
+      "sortOrder": 14
+    },
+    {
+      "id": "pets-dog-accessories",
+      "name": "Dog Accessories",
+      "parentId": "pets",
+      "sortOrder": 1
+    },
+    {
+      "id": "pets-cat-accessories",
+      "name": "Cat Accessories",
+      "parentId": "pets",
+      "sortOrder": 2
+    },
+    {
+      "id": "pets-bird-accessories",
+      "name": "Bird Accessories",
+      "parentId": "pets",
+      "sortOrder": 3
+    },
+    {
+      "id": "pets-aquariums-and-fish",
+      "name": "Aquariums and Fish",
+      "parentId": "pets",
+      "sortOrder": 4
+    },
+    {
+      "id": "pets-small-animals",
+      "name": "Small Animals",
+      "parentId": "pets",
+      "sortOrder": 5
+    },
+    {
+      "id": "collectibles",
+      "name": "Collectibles",
+      "parentId": null,
+      "sortOrder": 15
+    },
+    {
+      "id": "collectibles-trading-cards",
+      "name": "Trading Cards",
+      "parentId": "collectibles",
+      "sortOrder": 1
+    },
+    {
+      "id": "collectibles-coins-and-currency",
+      "name": "Coins and Currency",
+      "parentId": "collectibles",
+      "sortOrder": 2
+    },
+    {
+      "id": "collectibles-stamps",
+      "name": "Stamps",
+      "parentId": "collectibles",
+      "sortOrder": 3
+    },
+    {
+      "id": "collectibles-sports-memorabilia",
+      "name": "Sports Memorabilia",
+      "parentId": "collectibles",
+      "sortOrder": 4
+    },
+    {
+      "id": "collectibles-antiques",
+      "name": "Antiques",
+      "parentId": "collectibles",
+      "sortOrder": 5
+    },
+    {
+      "id": "food-and-grocery",
+      "name": "Food and Grocery",
+      "parentId": null,
+      "sortOrder": 16
+    },
+    {
+      "id": "food-and-grocery-pantry-and-dry-goods",
+      "name": "Pantry and Dry Goods",
+      "parentId": "food-and-grocery",
+      "sortOrder": 1
+    },
+    {
+      "id": "food-and-grocery-fresh-fruits-and-vegetables",
+      "name": "Fresh Fruits and Vegetables",
+      "parentId": "food-and-grocery",
+      "sortOrder": 2
+    },
+    {
+      "id": "food-and-grocery-dairy-and-eggs",
+      "name": "Dairy and Eggs",
+      "parentId": "food-and-grocery",
+      "sortOrder": 3
+    },
+    {
+      "id": "food-and-grocery-meat-and-seafood",
+      "name": "Meat and Seafood",
+      "parentId": "food-and-grocery",
+      "sortOrder": 4
+    },
+    {
+      "id": "food-and-grocery-beverages",
+      "name": "Beverages",
+      "parentId": "food-and-grocery",
+      "sortOrder": 5
+    },
+    {
+      "id": "food-and-grocery-snacks-and-confectionery",
+      "name": "Snacks and Confectionery",
+      "parentId": "food-and-grocery",
+      "sortOrder": 6
+    },
+    {
+      "id": "food-and-grocery-frozen-foods",
+      "name": "Frozen Foods",
+      "parentId": "food-and-grocery",
+      "sortOrder": 7
+    },
+    {
+      "id": "food-and-grocery-bakery",
+      "name": "Bakery",
+      "parentId": "food-and-grocery",
+      "sortOrder": 8
+    },
+    {
+      "id": "food-and-grocery-condiments-and-sauces",
+      "name": "Condiments and Sauces",
+      "parentId": "food-and-grocery",
+      "sortOrder": 9
+    },
+    {
+      "id": "food-and-grocery-spices-and-seasonings",
+      "name": "Spices and Seasonings",
+      "parentId": "food-and-grocery",
+      "sortOrder": 10
+    },
+    {
+      "id": "food-and-grocery-healthy-foods",
+      "name": "Healthy Foods",
+      "parentId": "food-and-grocery",
+      "sortOrder": 11
+    },
+    {
+      "id": "food-and-grocery-baby-food",
+      "name": "Baby Food",
+      "parentId": "food-and-grocery",
+      "sortOrder": 12
+    },
+    {
+      "id": "health-and-medicine",
+      "name": "Health and Medicine",
+      "parentId": null,
+      "sortOrder": 17
+    },
+    {
+      "id": "health-and-medicine-medications",
+      "name": "Medications",
+      "parentId": "health-and-medicine",
+      "sortOrder": 1
+    },
+    {
+      "id": "health-and-medicine-first-aid",
+      "name": "First Aid",
+      "parentId": "health-and-medicine",
+      "sortOrder": 2
+    },
+    {
+      "id": "health-and-medicine-medical-devices",
+      "name": "Medical Devices",
+      "parentId": "health-and-medicine",
+      "sortOrder": 3
+    },
+    {
+      "id": "health-and-medicine-vitamins-and-supplements",
+      "name": "Vitamins and Supplements",
+      "parentId": "health-and-medicine",
+      "sortOrder": 4
+    },
+    {
+      "id": "personal-care-and-beauty",
+      "name": "Personal Care and Beauty",
+      "parentId": null,
+      "sortOrder": 18
+    },
+    {
+      "id": "personal-care-and-beauty-skincare",
+      "name": "Skincare",
+      "parentId": "personal-care-and-beauty",
+      "sortOrder": 1
+    },
+    {
+      "id": "personal-care-and-beauty-hair-care",
+      "name": "Hair Care",
+      "parentId": "personal-care-and-beauty",
+      "sortOrder": 2
+    },
+    {
+      "id": "personal-care-and-beauty-makeup",
+      "name": "Makeup",
+      "parentId": "personal-care-and-beauty",
+      "sortOrder": 3
+    },
+    {
+      "id": "personal-care-and-beauty-fragrances",
+      "name": "Fragrances",
+      "parentId": "personal-care-and-beauty",
+      "sortOrder": 4
+    },
+    {
+      "id": "personal-care-and-beauty-oral-care",
+      "name": "Oral Care",
+      "parentId": "personal-care-and-beauty",
+      "sortOrder": 5
+    },
+    {
+      "id": "personal-care-and-beauty-bath-and-body",
+      "name": "Bath and Body",
+      "parentId": "personal-care-and-beauty",
+      "sortOrder": 6
+    },
+    {
+      "id": "personal-care-and-beauty-shaving-and-grooming",
+      "name": "Shaving and Grooming",
+      "parentId": "personal-care-and-beauty",
+      "sortOrder": 7
+    },
+    {
+      "id": "others",
+      "name": "Others",
+      "parentId": null,
+      "sortOrder": 19
+    }
+  ]
+}
