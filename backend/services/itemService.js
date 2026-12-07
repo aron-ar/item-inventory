@@ -180,6 +180,15 @@ export async function updateItem(userId, itemId, input) {
       throw new Error("ACCESS_DENIED");
     }
 
+    if (
+      !input ||
+      typeof input !== "object" ||
+      Array.isArray(input)
+    ) {
+      throw new Error("INVALID_ITEM_DATA");
+    }
+
+
     // Verifica la versión del elemento (control de versiones)
     // Si alguien modificó el objeto después de que el usuario lo consultó, los timestamps ya no coincidirán. La actualización se rechazará y no se sobrescribirán los cambios anteriores.
     if (

@@ -65,11 +65,10 @@ export async function createGroup(userId, input) {
 
 
 
+
 export async function getGroups(userId) {
-  // Consulta los datos más recientes
   const data = await getData();
 
-  // Verificar que el usuario existe
   const userExists = data.users.some(
     (user) => user.id === userId
   );
@@ -78,11 +77,24 @@ export async function getGroups(userId) {
     throw new Error("USER_NOT_FOUND");
   }
 
-  // Devolver solo grupos propiedad del usuario
-  return data.groups.filter(
-    (group) => group.ownerId === userId
-  );
+  return data.groups
+    .filter((group) => {
+      const isOwner = group.ownerId === userId;
+
+      const isMember = data.groupMembers.some(
+        (member) =>
+          member.groupId === group.id &&
+          member.userId === userId
+      );
+
+      return isOwner || isMember;
+    })
+    .map((group) => ({
+      ...group,
+      role: group.ownerId === userId ? "owner" : "member"
+    }));
 }
+
 
 
 

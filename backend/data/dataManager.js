@@ -20,13 +20,63 @@ const REQUIRED_COLLECTIONS = [
 
 let writeQueue = Promise.resolve();
 
-// Comprueba que existan las nueve colecciones y que sean arrays.
+// REVISAR CODIGO
+function assertUniqueIds(collection, collectionName) {
+  const ids = new Set();
+
+  for (const record of collection) {
+    if (
+      !record ||
+      typeof record !== "object" ||
+      typeof record.id !== "string" ||
+      record.id.trim() === ""
+    ) {
+      throw new Error(
+        `Invalid data: every record in "${collectionName}" must have a valid id.`
+      );
+    }
+
+    if (ids.has(record.id)) {
+      throw new Error(
+        `Invalid data: duplicate id "${record.id}" in "${collectionName}".`
+      );
+    }
+
+    ids.add(record.id);
+  }
+}
+
+function assertReference(records, field, validIds, collectionName) {
+  for (const record of records) {
+    if (
+      typeof record[field] !== "string" ||
+      !validIds.has(record[field])
+    ) {
+      throw new Error(
+        `Invalid data: "${collectionName}" contains an invalid reference in "${field}".`
+      );
+    }
+  }
+}
+
+function assertUniquePairs(records, fields, collectionName) {
+  const pairs = new Set();
+
+  for (const record of records) {
+    const key = JSON.stringify(fields.map((field) => record[field]));
+
+    if (pairs.has(key)) {
+      throw new Error(
+        `Invalid data: duplicate relationship in "${collectionName}".`
+      );
+    }
+
+    pairs.add(key);
+  }
+}
+
 function validateData(data) {
-  if (
-    data === null ||
-    typeof data !== "object" ||
-    Array.isArray(data)
-  ) {
+  if (data === null || typeof data !== "object" || Array.isArray(data)) {
     throw new Error("Invalid data structure: expected an object.");
   }
 
@@ -38,8 +88,137 @@ function validateData(data) {
     }
   }
 
+  // 1. Validate unique IDs in every collection.
+  for (const collection of REQUIRED_COLLECTIONS) {
+    assertUniqueIds(data[collection], collection);
+  }
+
+  // 2. Build ID sets for reference validation.
+  const userIds = new Set(data.users.map((record) => record.id));
+  const itemIds = new Set(data.items.map((record) => record.id));
+  const groupIds = new Set(data.groups.map((record) => record.id));
+  const categoryIds = new Set(data.categories.map((record) => record.id));
+
+  // 3. Validate foreign-key references.
+  assertReference(data.items, "ownerId", userIds, "items");
+  assertReference(data.groups, "ownerId", userIds, "groups");
+
+  assertReference(data.groupMembers, "groupId", groupIds, "groupMembers");
+  assertReference(data.groupMembers, "userId", userIds, "groupMembers");
+
+  assertReference(data.groupInvitations, "groupId", groupIds, "groupInvitations");
+  assertReference(data.groupInvitations, "invitedUserId", userIds, "groupInvitations");
+  assertReference(data.groupInvitations, "invitedByUserId", userIds, "groupInvitations");
+
+  assertReference(data.itemShares, "itemId", itemIds, "itemShares");
+  assertReference(data.itemShares, "groupId", groupIds, "itemShares");
+
+  assertReference(data.notes, "itemId", itemIds, "notes");
+  assertReference(data.notes, "authorId", userIds, "notes");
+
+  assertReference(data.publicLinks, "itemId", itemIds, "publicLinks");
+
+  // 4. Validate optional category references.
+  for (const item of data.items) {
+    if (item.categoryId != null && !categoryIds.has(item.categoryId)) {
+      throw new Error(
+        `Invalid data: item "${item.id}" references a non-existing category.`
+      );
+    }
+  }
+
+  // 5. Validate category hierarchy references.
+  for (const category of data.categories) {
+    if (category.parentId != null) {
+      if (!categoryIds.has(category.parentId)) {
+        throw new Error(
+          `Invalid data: category "${category.id}" references a non-existing parent.`
+        );
+      }
+
+      if (category.parentId === category.id) {
+        throw new Error(
+          `Invalid data: category "${category.id}" cannot be its own parent.`
+        );
+      }
+    }
+  }
+
+  // 6. Validate unique relationships.
+  assertUniquePairs(
+    data.groupMembers,
+    ["groupId", "userId"],
+    "groupMembers"
+  );
+
+  assertUniquePairs(
+    data.itemShares,
+    ["itemId", "groupId"],
+    "itemShares"
+  );
+
+  // 7. Validate invitation constraints.
+  const pendingInvitations = data.groupInvitations.filter(
+    (invitation) => invitation.status === "pending"
+  );
+
+  assertUniquePairs(
+    pendingInvitations,
+    ["groupId", "invitedUserId"],
+    "groupInvitations"
+  );
+
+  // 8. A group owner must not have a GroupMember record.
+  for (const group of data.groups) {
+    const ownerMembershipExists = data.groupMembers.some(
+      (member) =>
+        member.groupId === group.id &&
+        member.userId === group.ownerId
+    );
+
+    if (ownerMembershipExists) {
+      throw new Error(
+        `Invalid data: group owner "${group.ownerId}" cannot be a member of their own group.`
+      );
+    }
+  }
+
+  // 9. Validate public link constraints.
+  const tokens = new Set();
+  const activeLinksByItem = new Set();
+
+  for (const link of data.publicLinks) {
+    if (typeof link.token !== "string" || link.token.trim() === "") {
+      throw new Error(
+        `Invalid data: public link "${link.id}" must have a valid token.`
+      );
+    }
+
+    if (tokens.has(link.token)) {
+      throw new Error(
+        `Invalid data: duplicate public link token "${link.token}".`
+      );
+    }
+
+    tokens.add(link.token);
+
+    if (link.status === "active") {
+      if (activeLinksByItem.has(link.itemId)) {
+        throw new Error(
+          `Invalid data: item "${link.itemId}" has more than one active public link.`
+        );
+      }
+
+      activeLinksByItem.add(link.itemId);
+    }
+  }
+
   return data;
 }
+
+
+// REVISAR CODIGO HASSTA AQUI
+
 
 // Lee y valida el archivo JSON
 async function readDataFile() {
