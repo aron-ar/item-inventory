@@ -1,7 +1,8 @@
 
 import { randomUUID } from "node:crypto";
-import { updateData } from "../data/dataManager.js";
+import { getData, updateData } from "../data/dataManager.js";
 import { validateItemInput } from "../utils/validators.js";
+
 
 export async function createItem(userId, input) {
   let createdItem;
@@ -57,4 +58,93 @@ export async function createItem(userId, input) {
   });
 
   return createdItem;
+}
+
+
+
+export async function getItems(userId) {
+  // Consulta los datos más recientes
+  const data = await getData();
+
+  // Verificar que el usuario existe
+  const userExists = data.users.some(
+    (user) => user.id === userId
+  );
+
+  if (!userExists) {
+    throw new Error("USER_NOT_FOUND");
+  }
+
+  // Devolver solo artículos propiedad del usuario
+  return data.items.filter(
+    (item) => item.ownerId === userId
+  );
+}
+
+
+
+
+
+export async function getItemById(userId, itemId) {
+  // Consulta los datos más recientes
+  const data = await getData();
+
+  // Verificar que el usuario existe
+  const userExists = data.users.some(
+    (user) => user.id === userId
+  );
+
+  if (!userExists) {
+    throw new Error("USER_NOT_FOUND");
+  }
+
+  // Encuentra el artículo solicitado
+  const item = data.items.find(
+    (item) => item.id === itemId
+  );
+
+  if (!item) {
+    throw new Error("ITEM_NOT_FOUND");
+  }
+
+  // Verificar la titularidad directa
+  if (item.ownerId === userId) {
+    return item;
+  }
+
+  // Comprobar el acceso a través de grupos compartidos
+
+  //data.itemShares.some -> comprueba si existe al menos una relación de compartición que permita al usuario acceder al objeto. Dentro de esa comprobación verificamos si el usuario es propietario del grupo o miembro del mismo.
+  const hasGroupAccess = data.itemShares.some((share) => {
+    if (share.itemId !== itemId) {
+      return false;
+    }
+
+    const group = data.groups.find(
+      (group) => group.id === share.groupId
+    );
+
+    if (!group) {
+      return false;
+    }
+
+    // El propietario del grupo tiene acceso sin necesidad de un registro GroupMember
+    if (group.ownerId === userId) {
+      return true;
+    }
+
+    // Compruebe si el usuario es miembro del grupo
+    return data.groupMembers.some(
+      (member) =>
+        member.groupId === group.id &&
+        member.userId === userId
+    );
+  });
+
+  if (!hasGroupAccess) {
+    throw new Error("ACCESS_DENIED");
+  }
+
+  // Devuelva el artículo autorizado
+  return item;
 }
