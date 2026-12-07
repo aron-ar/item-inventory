@@ -367,3 +367,43 @@ export async function createInvitation(userId, input) {
 
   return newInvitation;
 }
+
+
+
+
+
+
+
+export async function getInvitations(userId) {
+  // Leer los datos persistidos más recientes
+  const data = await getData();
+
+  // Verificar que el usuario existe
+  const userExists = data.users.some(
+    (user) => user.id === userId
+  );
+
+  if (!userExists) {
+    throw new Error("USER_NOT_FOUND");
+  }
+
+  // Devolver invitaciones relacionadas con el usuario.
+  // El propietario puede consultar todas las invitaciones de sus grupos, mientras que los destinatarios pueden consultar las que han recibido.
+  const invitations = data.groupInvitations.filter(
+    (invitation) => {
+      // El usuario es el destinatario invitado
+      if (invitation.invitedUserId === userId) {
+        return true;
+      }
+
+      // El usuario es el propietario del grupo de la invitación
+      const group = data.groups.find(
+        (group) => group.id === invitation.groupId
+      );
+
+      return group?.ownerId === userId;
+    }
+  );
+
+  return invitations;
+}
