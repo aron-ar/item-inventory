@@ -259,3 +259,111 @@ export async function deleteGroup(userId, groupId) {
 
   return deletedGroup;
 }
+
+
+
+
+/* ------------Gestión de invitaciones------------------------------------------ */
+
+
+export async function createInvitation(userId, input) {
+  let newInvitation;
+
+  await updateData((data) => {
+    // Verifica que el usuario que envía la invitación exista
+    const inviterExists = data.users.some(
+      (user) => user.id === userId
+    );
+
+    if (!inviterExists) {
+      throw new Error("USER_NOT_FOUND");
+    }
+
+    // Validar entrada
+    if (
+      !input ||
+      typeof input !== "object" ||
+      Array.isArray(input)
+    ) {
+      throw new Error("INVALID_INVITATION_DATA");
+    }
+
+    const { groupId, invitedUserId } = input;
+
+    if (
+      typeof groupId !== "string" ||
+      !groupId.trim() ||
+      typeof invitedUserId !== "string" ||
+      !invitedUserId.trim()
+    ) {
+      throw new Error("INVALID_INVITATION_DATA");
+    }
+
+    // Encuentra el grupo
+    const group = data.groups.find(
+      (group) => group.id === groupId
+    );
+
+    if (!group) {
+      throw new Error("GROUP_NOT_FOUND");
+    }
+
+    // Verificar la propiedad del grupo
+    if (group.ownerId !== userId) {
+      throw new Error("ACCESS_DENIED");
+    }
+
+    // Verifica que el usuario invitado exista
+    const invitedUserExists = data.users.some(
+      (user) => user.id === invitedUserId
+    );
+
+    if (!invitedUserExists) {
+      throw new Error("INVITED_USER_NOT_FOUND");
+    }
+
+    // Evitar invitar al propietario del grupo
+    if (group.ownerId === invitedUserId) {
+      throw new Error("USER_ALREADY_HAS_ACCESS");
+    }
+
+    // Comprueba si el usuario ya es miembro
+    const alreadyMember = data.groupMembers.some(
+      (member) =>
+        member.groupId === groupId &&
+        member.userId === invitedUserId
+    );
+
+    if (alreadyMember) {
+      throw new Error("USER_ALREADY_MEMBER");
+    }
+
+    // Comprueba si existe una invitación pendiente
+    const pendingInvitation = data.groupInvitations.some(
+      (invitation) =>
+        invitation.groupId === groupId &&
+        invitation.invitedUserId === invitedUserId &&
+        invitation.status === "pending"
+    );
+
+    if (pendingInvitation) {
+      throw new Error("INVITATION_ALREADY_PENDING");
+    }
+
+    // Crea la invitación
+    newInvitation = {
+      id: randomUUID(),
+      groupId,
+      invitedUserId,
+      invitedByUserId: userId,
+      status: "pending",
+      createdAt: new Date().toISOString(),
+      respondedAt: null
+    };
+
+    // Guarda la invitación
+    data.groupInvitations.push(newInvitation);
+  });
+
+  return newInvitation;
+}
