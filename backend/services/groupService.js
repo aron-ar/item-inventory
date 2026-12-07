@@ -200,3 +200,62 @@ export async function updateGroup(userId, groupId, input) {
 
   return updatedGroup;
 }
+
+
+
+
+
+
+export async function deleteGroup(userId, groupId) {
+  let deletedGroup;
+
+  await updateData((data) => {
+    // Verificar que el usuario existe
+    const userExists = data.users.some(
+      (user) => user.id === userId
+    );
+
+    if (!userExists) {
+      throw new Error("USER_NOT_FOUND");
+    }
+
+    // Encuentra el grupo
+    const groupIndex = data.groups.findIndex(
+      (group) => group.id === groupId
+    );
+
+    if (groupIndex === -1) {
+      throw new Error("GROUP_NOT_FOUND");
+    }
+
+    const group = data.groups[groupIndex];
+
+    // Verificar la propiedad
+    if (group.ownerId !== userId) {
+      throw new Error("ACCESS_DENIED");
+    }
+
+    // Conserva el grupo para la respuesta.
+    deletedGroup = group;
+
+    // Eliminar el grupo
+    data.groups.splice(groupIndex, 1);
+
+    // Eliminar todas las pertenencias a grupos
+    data.groupMembers = data.groupMembers.filter(
+      (member) => member.groupId !== groupId
+    );
+
+    // Eliminar todas las invitaciones a grupos
+    data.groupInvitations = data.groupInvitations.filter(
+      (invitation) => invitation.groupId !== groupId
+    );
+
+    // Eliminar todas las relaciones de uso compartido de elementos
+    data.itemShares = data.itemShares.filter(
+      (share) => share.groupId !== groupId
+    );
+  });
+
+  return deletedGroup;
+}
