@@ -131,3 +131,72 @@ export async function getGroupById(userId, groupId) {
   // Devuelve el grupo si el usuario es miembro
   return group;
 }
+
+
+
+
+
+
+
+
+export async function updateGroup(userId, groupId, input) {
+  let updatedGroup;
+
+  await updateData((data) => {
+    // Verificar que el usuario existe
+    const userExists = data.users.some(
+      (user) => user.id === userId
+    );
+
+    if (!userExists) {
+      throw new Error("USER_NOT_FOUND");
+    }
+
+    // Encuentra el grupo
+    const group = data.groups.find(
+      (group) => group.id === groupId
+    );
+
+    if (!group) {
+      throw new Error("GROUP_NOT_FOUND");
+    }
+
+    // Verificar la propiedad
+    if (group.ownerId !== userId) {
+      throw new Error("ACCESS_DENIED");
+    }
+
+    // Validar la entrada
+    if (
+      !input ||
+      typeof input !== "object" ||
+      Array.isArray(input)
+    ) {
+      throw new Error("INVALID_GROUP_DATA");
+    }
+
+    if (
+      typeof input.name !== "string" ||
+      input.name.trim() === ""
+    ) {
+      throw new Error("INVALID_GROUP_NAME");
+    }
+
+    if (
+      input.description !== undefined &&
+      input.description !== null &&
+      typeof input.description !== "string"
+    ) {
+      throw new Error("INVALID_GROUP_DESCRIPTION");
+    }
+
+    // Actualizar solo los campos editables
+    group.name = input.name.trim();
+    group.description = input.description?.trim() || null;
+
+    // Conservar el grupo actualizado
+    updatedGroup = group;
+  });
+
+  return updatedGroup;
+}
