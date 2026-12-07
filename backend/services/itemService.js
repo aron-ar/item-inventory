@@ -1,4 +1,3 @@
-
 import { randomUUID } from "node:crypto";
 import { getData, updateData } from "../data/dataManager.js";
 import { validateItemInput } from "../utils/validators.js";
@@ -16,6 +15,16 @@ export async function createItem(userId, input) {
     if (!userExists) {
       throw new Error("USER_NOT_FOUND");
     }
+
+    // Validate the input structure.
+    if (
+      !input ||
+      typeof input !== "object" ||
+      Array.isArray(input)
+    ) {
+      throw new Error("INVALID_ITEM_DATA");
+    }
+
 
     // Validar los datos del elemento
     const errors = validateItemInput(input, data.categories);
