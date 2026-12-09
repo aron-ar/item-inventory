@@ -2,7 +2,8 @@
 import { createServer } from "node:http";
 import { initializeData } from "./data/dataManager.js";
 import { createItem, getItems, getItemById, updateItem } from "./services/itemService.js";
-import { getGroups, createGroup } from "./services/groupService.js";
+import { getGroups, createGroup, createInvitation, getInvitations, acceptInvitation, rejectInvitation, removeGroupMember } from "./services/groupService.js";
+
 
 const PORT = 3000;
 
@@ -38,7 +39,7 @@ function sendError(res, error) {
       statusCode: 400,
       message: "The provided item data is invalid."
     },
-        INVALID_GROUP_DATA: {
+    INVALID_GROUP_DATA: {
       statusCode: 400,
       message: "The provided group data is invalid."
     },
@@ -49,6 +50,14 @@ function sendError(res, error) {
     INVALID_GROUP_DESCRIPTION: {
       statusCode: 400,
       message: "The group description is invalid."
+    },
+    GROUP_OWNER_CANNOT_BE_REMOVED: {
+      statusCode: 400,
+      message: "The group owner cannot be removed."
+    },
+    MEMBER_NOT_FOUND: {
+      statusCode: 404,
+      message: "Group member not found."
     },
     USER_NOT_FOUND: {
       statusCode: 404,
@@ -65,6 +74,26 @@ function sendError(res, error) {
     ACCESS_DENIED: {
       statusCode: 403,
       message: "You do not have permission to perform this action."
+    },
+    INVALID_INVITATION_DATA: {
+      statusCode: 400,
+      message: "The provided invitation data is invalid."
+    },
+    INVITED_USER_NOT_FOUND: {
+      statusCode: 404,
+      message: "The invited user was not found."
+    },
+    USER_ALREADY_HAS_ACCESS: {
+      statusCode: 409,
+      message: "The user already has access to this group."
+    },
+    USER_ALREADY_MEMBER: {
+      statusCode: 409,
+      message: "The user is already a member of this group."
+    },
+    INVITATION_ALREADY_PENDING: {
+      statusCode: 409,
+      message: "A pending invitation already exists for this user."
     },
     VERSION_CONFLICT: {
       statusCode: 409,
@@ -232,58 +261,6 @@ const server = createServer((req, res) => {
     }
 
 
-    // Test endpoint: identify the current user.
-    if (req.method === "GET" && req.url === "/api/test-user") {
-      const userId = getUserId(req);
-
-      sendJson(res, 200, {
-        success: true,
-        userId
-      });
-
-      return;
-    }
-
-    // Test endpoint: receive and parse a JSON request body.
-    if (req.method === "POST" && req.url === "/api/test-body") {
-      const body = await readRequestBody(req);
-
-      sendJson(res, 200, {
-        success: true,
-        receivedData: body
-      });
-
-      return;
-    }
-
-    // Test endpoint: verify centralized error handling.
-    if (req.method === "GET" && req.url.startsWith("/api/test-error")) {
-      const url = new URL(req.url, `http://${req.headers.host}`);
-      const errorType = url.searchParams.get("type");
-
-      if (errorType === "not-found") {
-        throw new Error("ITEM_NOT_FOUND");
-      }
-
-      if (errorType === "access-denied") {
-        throw new Error("ACCESS_DENIED");
-      }
-
-      if (errorType === "unknown") {
-        throw new Error("SOME_UNEXPECTED_ERROR");
-      }
-
-      sendJson(res, 400, {
-        success: false,
-        error: {
-          code: "INVALID_TEST_TYPE",
-          message: "The requested test type is invalid."
-        }
-      });
-
-      return;
-    }
-
     // Get all groups related to the current user.
     if (req.method === "GET" && req.url === "/api/groups") {
       const userId = getUserId(req);
@@ -297,6 +274,19 @@ const server = createServer((req, res) => {
       return;
     }
 
+
+    // Get invitations related to the current user.
+    if (req.method === "GET" && req.url === "/api/invitations") {
+      const userId = getUserId(req);
+      const invitations = await getInvitations(userId);
+
+      sendJson(res, 200, {
+        success: true,
+        data: invitations
+      });
+
+      return;
+    }
 
     // Create a new group.
     if (req.method === "POST" && req.url === "/api/groups") {
@@ -312,6 +302,92 @@ const server = createServer((req, res) => {
 
       return;
     }
+
+
+    // Create a group invitation.
+    if (req.method === "POST" && req.url.startsWith("/api/groups/") && req.url.endsWith("/invitations")) {
+      const userId = getUserId(req);
+      const groupId = req.url.split("/")[3];
+      const body = await readRequestBody(req);
+
+      const invitation = await createInvitation(userId, {
+        groupId,
+        invitedUserId: body.invitedUserId
+      });
+
+      sendJson(res, 201, {
+        success: true,
+        data: invitation
+      });
+
+      return;
+    }
+
+    // Accept a group invitation.
+    if (
+      req.method === "POST" &&
+      req.url.startsWith("/api/invitations/") &&
+      req.url.endsWith("/accept")
+    ) {
+      const userId = getUserId(req);
+      const invitationId = req.url.split("/")[3];
+
+      const invitation = await acceptInvitation(userId, invitationId);
+
+      sendJson(res, 200, {
+        success: true,
+        data: invitation
+      });
+
+      return;
+    }
+
+
+    // Reject a group invitation.
+    if (
+      req.method === "POST" &&
+      req.url.startsWith("/api/invitations/") &&
+      req.url.endsWith("/reject")
+    ) {
+      const userId = getUserId(req);
+      const invitationId = req.url.split("/")[3];
+
+      const invitation = await rejectInvitation(userId, invitationId);
+
+      sendJson(res, 200, {
+        success: true,
+        data: invitation
+      });
+
+      return;
+    }
+
+    // Remove a group member or leave a group.
+    if (
+      req.method === "DELETE" &&
+      req.url.startsWith("/api/groups/") &&
+      req.url.includes("/members/")
+    ) {
+      const userId = getUserId(req);
+      const pathParts = req.url.split("/");
+
+      const groupId = pathParts[3];
+      const targetUserId = pathParts[5];
+
+      const result = await removeGroupMember(
+        userId,
+        groupId,
+        targetUserId
+      );
+
+      sendJson(res, 200, {
+        success: true,
+        data: result
+      });
+
+      return;
+    }
+
 
     // No matching endpoint was found.
     sendJson(res, 404, {
