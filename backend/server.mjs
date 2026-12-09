@@ -2,6 +2,7 @@
 import { createServer } from "node:http";
 import { initializeData } from "./data/dataManager.js";
 import { createItem, getItems, getItemById, updateItem } from "./services/itemService.js";
+import { getGroups, createGroup } from "./services/groupService.js";
 
 const PORT = 3000;
 
@@ -36,6 +37,18 @@ function sendError(res, error) {
     INVALID_ITEM_DATA: {
       statusCode: 400,
       message: "The provided item data is invalid."
+    },
+        INVALID_GROUP_DATA: {
+      statusCode: 400,
+      message: "The provided group data is invalid."
+    },
+    INVALID_GROUP_NAME: {
+      statusCode: 400,
+      message: "The group name is invalid."
+    },
+    INVALID_GROUP_DESCRIPTION: {
+      statusCode: 400,
+      message: "The group description is invalid."
     },
     USER_NOT_FOUND: {
       statusCode: 404,
@@ -266,6 +279,35 @@ const server = createServer((req, res) => {
           code: "INVALID_TEST_TYPE",
           message: "The requested test type is invalid."
         }
+      });
+
+      return;
+    }
+
+    // Get all groups related to the current user.
+    if (req.method === "GET" && req.url === "/api/groups") {
+      const userId = getUserId(req);
+      const groups = await getGroups(userId);
+
+      sendJson(res, 200, {
+        success: true,
+        data: groups
+      });
+
+      return;
+    }
+
+
+    // Create a new group.
+    if (req.method === "POST" && req.url === "/api/groups") {
+      const userId = getUserId(req);
+      const body = await readRequestBody(req);
+
+      const group = await createGroup(userId, body);
+
+      sendJson(res, 201, {
+        success: true,
+        data: group
       });
 
       return;
