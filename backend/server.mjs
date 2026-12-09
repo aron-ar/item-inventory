@@ -4,6 +4,7 @@ import { initializeData } from "./data/dataManager.js";
 import { createItem, getItems, getItemById, updateItem } from "./services/itemService.js";
 import { getGroups, createGroup, createInvitation, getInvitations, acceptInvitation, rejectInvitation, removeGroupMember } from "./services/groupService.js";
 import { shareItemWithGroup, removeItemShare, createPublicLink, revokePublicLink, getPublicItemByToken } from "./services/sharingService.js";
+import { addNote, getNotes } from "./services/noteService.js";
 
 const PORT = 3000;
 
@@ -83,6 +84,18 @@ function sendError(res, error) {
       statusCode: 404,
       message: "Public link not found or no longer active."
     },
+    INVALID_NOTE_DATA: {
+      statusCode: 400,
+      message: "The provided note data is invalid."
+    },
+    INVALID_NOTE_CONTENT: {
+      statusCode: 400,
+      message: "Note content cannot be empty."
+    },
+    INVALID_NOTE_RATING: {
+      statusCode: 400,
+      message: "Note rating must be an integer between 1 and 5."
+    },
     ACCESS_DENIED: {
       statusCode: 403,
       message: "You do not have permission to perform this action."
@@ -136,10 +149,7 @@ function sendError(res, error) {
   });
 }
 
-// callback	Recibe la lógica que debe ejecutar el endpoint.
-// await callback()	Ejecuta y espera la operación, incluso si es asíncrona.
-// catch	Captura cualquier error y lo envía a sendError().
-// El error será capturado por handleRequest() y enviado a sendError(), que generará la respuesta HTTP 404 correspondiente.
+
 async function handleRequest(req, res, callback) {
   try {
     await callback();
@@ -193,18 +203,6 @@ function readRequestBody(req) {
   });
 }
 
-/*req -> Contiene información de la solicitud recibida
-res -> Permite construir la respuesta
-req.method -> Identifica el método HTTP (GET, POST, etc.)
-req.url -> Identifica la dirección solicitada
-writeHead() -> Define el código HTTP de respuesta
-end() -> Envía y finaliza la respuesta
-listen() -> Inicia el servidor en un puerto
-*/
-
-
-// Create the HTTP server
-
 // Create the HTTP server
 const server = createServer((req, res) => {
 
@@ -251,6 +249,45 @@ const server = createServer((req, res) => {
       sendJson(res, 200, {
         success: true,
         data: items
+      });
+
+      return;
+    }
+
+    // Add a note to an item.
+    if (
+      req.method === "POST" &&
+      req.url.match(/^\/api\/items\/[^/]+\/notes$/)
+    ) {
+      const userId = getUserId(req);
+      const pathParts = req.url.split("/");
+      const itemId = pathParts[3];
+      const body = await readRequestBody(req);
+
+      const note = await addNote(userId, itemId, body);
+
+      sendJson(res, 201, {
+        success: true,
+        data: note
+      });
+
+      return;
+    }
+
+    // Get the chronological note history of an item.
+    if (
+      req.method === "GET" &&
+      req.url.match(/^\/api\/items\/[^/]+\/notes$/)
+    ) {
+      const userId = getUserId(req);
+      const pathParts = req.url.split("/");
+      const itemId = pathParts[3];
+
+      const notes = await getNotes(userId, itemId);
+
+      sendJson(res, 200, {
+        success: true,
+        data: notes
       });
 
       return;
