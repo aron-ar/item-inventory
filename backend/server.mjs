@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import { initializeData } from "./data/dataManager.js";
 import { createItem, getItems, getItemById, updateItem } from "./services/itemService.js";
 import { getGroups, createGroup, createInvitation, getInvitations, acceptInvitation, rejectInvitation, removeGroupMember } from "./services/groupService.js";
-
+import { shareItemWithGroup, removeItemShare, createPublicLink, revokePublicLink, getPublicItemByToken } from "./services/sharingService.js";
 
 const PORT = 3000;
 
@@ -51,6 +51,10 @@ function sendError(res, error) {
       statusCode: 400,
       message: "The group description is invalid."
     },
+    ITEM_ALREADY_SHARED_WITH_GROUP: {
+      statusCode: 409,
+      message: "The item is already shared with this group."
+    },
     GROUP_OWNER_CANNOT_BE_REMOVED: {
       statusCode: 400,
       message: "The group owner cannot be removed."
@@ -70,6 +74,14 @@ function sendError(res, error) {
     GROUP_NOT_FOUND: {
       statusCode: 404,
       message: "Group not found."
+    },
+    INVALID_PUBLIC_TOKEN: {
+      statusCode: 400,
+      message: "A valid public token is required."
+    },
+    PUBLIC_LINK_NOT_FOUND: {
+      statusCode: 404,
+      message: "Public link not found or no longer active."
     },
     ACCESS_DENIED: {
       statusCode: 403,
@@ -379,6 +391,123 @@ const server = createServer((req, res) => {
         groupId,
         targetUserId
       );
+
+      sendJson(res, 200, {
+        success: true,
+        data: result
+      });
+
+      return;
+    }
+
+    // Share an item with a group.
+    if (
+      req.method === "POST" &&
+      req.url.startsWith("/api/items/") &&
+      req.url.endsWith("/shares")
+    ) {
+      const userId = getUserId(req);
+      const pathParts = req.url.split("/");
+      const itemId = pathParts[3];
+
+      const body = await readRequestBody(req);
+
+      const result = await shareItemWithGroup(
+        userId,
+        itemId,
+        body.groupId
+      );
+
+      sendJson(res, 201, {
+        success: true,
+        data: result
+      });
+
+      return;
+    }
+
+    // Remove an item share from a group.
+    if (
+      req.method === "DELETE" &&
+      req.url.startsWith("/api/items/") &&
+      req.url.includes("/shares")
+    ) {
+      const userId = getUserId(req);
+      const url = new URL(req.url, "http://localhost");
+      const pathParts = url.pathname.split("/");
+      const itemId = pathParts[3];
+      const groupId = url.searchParams.get("groupId");
+
+      const result = await removeItemShare(
+        userId,
+        itemId,
+        groupId
+      );
+
+      sendJson(res, 200, {
+        success: true,
+        data: result
+      });
+
+      return;
+    }
+
+    // Create a public link for an item.
+    if (
+      req.method === "POST" &&
+      req.url.startsWith("/api/items/") &&
+      req.url.endsWith("/public-link")
+    ) {
+      const userId = getUserId(req);
+      const pathParts = req.url.split("/");
+      const itemId = pathParts[3];
+
+      const result = await createPublicLink(
+        userId,
+        itemId
+      );
+
+      sendJson(res, 201, {
+        success: true,
+        data: result
+      });
+
+      return;
+    }
+
+    // Revoke the active public link for an item.
+    if (
+      req.method === "DELETE" &&
+      req.url.startsWith("/api/items/") &&
+      req.url.endsWith("/public-link")
+    ) {
+      const userId = getUserId(req);
+      const pathParts = req.url.split("/");
+      const itemId = pathParts[3];
+
+      const result = await revokePublicLink(
+        userId,
+        itemId
+      );
+
+      sendJson(res, 200, {
+        success: true,
+        data: result
+      });
+
+      return;
+    }
+
+    // Get an item through a public link.
+    if (
+      req.method === "GET" &&
+      req.url.startsWith("/api/public/items/")
+    ) {
+      const url = new URL(req.url, "http://localhost");
+      const pathParts = url.pathname.split("/");
+      const token = pathParts[4];
+
+      const result = await getPublicItemByToken(token);
 
       sendJson(res, 200, {
         success: true,
