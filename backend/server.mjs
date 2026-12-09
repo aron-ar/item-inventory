@@ -1,4 +1,3 @@
-
 // Crea un servidor HTTP
 import { createServer } from "node:http";
 import { initializeData } from "./data/dataManager.js";
@@ -8,6 +7,136 @@ const PORT = 3000;
 // Inicialice los datos persistentes antes de iniciar el servidor.
 await initializeData();
 
+// Send a JSON response.
+function sendJson(res, statusCode, data) {
+  res.writeHead(statusCode, {
+    "Content-Type": "application/json; charset=utf-8"
+  });
+
+  res.end(JSON.stringify(data));
+}
+
+
+// La función recibe el error generado por otra parte del backend
+function sendError(res, error) {
+  const errorMap = {
+    USER_ID_REQUIRED: {
+      statusCode: 400,
+      message: "A valid user identifier is required."
+    },
+    REQUEST_BODY_REQUIRED: {
+      statusCode: 400,
+      message: "The request body is required."
+    },
+    INVALID_JSON: {
+      statusCode: 400,
+      message: "The request body contains invalid JSON."
+    },
+    INVALID_ITEM_DATA: {
+      statusCode: 400,
+      message: "The provided item data is invalid."
+    },
+    USER_NOT_FOUND: {
+      statusCode: 404,
+      message: "User not found."
+    },
+    ITEM_NOT_FOUND: {
+      statusCode: 404,
+      message: "Item not found."
+    },
+    GROUP_NOT_FOUND: {
+      statusCode: 404,
+      message: "Group not found."
+    },
+    ACCESS_DENIED: {
+      statusCode: 403,
+      message: "You do not have permission to perform this action."
+    },
+    VERSION_CONFLICT: {
+      statusCode: 409,
+      message: "The item has been modified. Please reload it and try again."
+    }
+  };
+
+  const errorCode = error.message;
+  const mappedError = errorMap[errorCode];
+
+  if (!mappedError) {
+    sendJson(res, 500, {
+      success: false,
+      error: {
+        code: "INTERNAL_SERVER_ERROR",
+        message: "An unexpected server error occurred."
+      }
+    });
+    return;
+  }
+
+  sendJson(res, mappedError.statusCode, {
+    success: false,
+    error: {
+      code: errorCode,
+      message: mappedError.message
+    }
+  });
+}
+
+// callback	Recibe la lógica que debe ejecutar el endpoint.
+// await callback()	Ejecuta y espera la operación, incluso si es asíncrona.
+// catch	Captura cualquier error y lo envía a sendError().
+// El error será capturado por handleRequest() y enviado a sendError(), que generará la respuesta HTTP 404 correspondiente.
+async function handleRequest(req, res, callback) {
+  try {
+    await callback();
+  } catch (error) {
+    sendError(res, error);
+  }
+}
+
+
+function getUserId(req) {
+  // Obtiene el valor del encabezado HTTP
+  const userId = req.headers["x-user-id"];
+
+  if (
+    // Comprueba que sea una cadena
+    typeof userId !== "string" ||
+    // Comprueba que no esté vacío o compuesto únicamente por espacios
+    userId.trim() === ""
+  ) {
+    throw new Error("USER_ID_REQUIRED");
+  }
+  // Devuelve el identificador sin espacios al principio ni al final
+  return userId.trim();
+}
+
+function readRequestBody(req) {
+  return new Promise((resolve, reject) => {
+    let body = "";
+
+    req.on("data", (chunk) => {
+      body += chunk;
+    });
+
+    req.on("end", () => {
+      if (body.trim() === "") {
+        reject(new Error("REQUEST_BODY_REQUIRED"));
+        return;
+      }
+
+      try {
+        const parsedBody = JSON.parse(body);
+        resolve(parsedBody);
+      } catch {
+        reject(new Error("INVALID_JSON"));
+      }
+    });
+
+    req.on("error", (error) => {
+      reject(error);
+    });
+  });
+}
 
 /*req -> Contiene información de la solicitud recibida
 res -> Permite construir la respuesta
@@ -18,33 +147,78 @@ end() -> Envía y finaliza la respuesta
 listen() -> Inicia el servidor en un puerto
 */
 
+
+// Create the HTTP server
+
+// Create the HTTP server
 const server = createServer((req, res) => {
-  res.setHeader("Content-Type", "application/json; charset=utf-8");
 
-  if (req.method === "GET" && req.url === "/api/health") {
-    res.writeHead(200);
+  // Handle all requests and errors centrally.
+  handleRequest(req, res, async () => {
 
-    res.end(
-      JSON.stringify({
+    // Test endpoint: identify the current user.
+    if (req.method === "GET" && req.url === "/api/test-user") {
+      const userId = getUserId(req);
+
+      sendJson(res, 200, {
         success: true,
-        message: "Personal Item Inventory API is running"
-      })
-    );
+        userId
+      });
 
-    return;
-  }
+      return;
+    }
 
-  res.writeHead(404);
+    // Test endpoint: receive and parse a JSON request body.
+    if (req.method === "POST" && req.url === "/api/test-body") {
+      const body = await readRequestBody(req);
 
-  res.end(
-    JSON.stringify({
+      sendJson(res, 200, {
+        success: true,
+        receivedData: body
+      });
+
+      return;
+    }
+
+    // Test endpoint: verify centralized error handling.
+    if (req.method === "GET" && req.url.startsWith("/api/test-error")) {
+      const url = new URL(req.url, `http://${req.headers.host}`);
+      const errorType = url.searchParams.get("type");
+
+      if (errorType === "not-found") {
+        throw new Error("ITEM_NOT_FOUND");
+      }
+
+      if (errorType === "access-denied") {
+        throw new Error("ACCESS_DENIED");
+      }
+
+      if (errorType === "unknown") {
+        throw new Error("SOME_UNEXPECTED_ERROR");
+      }
+
+      sendJson(res, 400, {
+        success: false,
+        error: {
+          code: "INVALID_TEST_TYPE",
+          message: "The requested test type is invalid."
+        }
+      });
+
+      return;
+    }
+
+    // No matching endpoint was found.
+    sendJson(res, 404, {
       success: false,
       error: {
         code: "NOT_FOUND",
         message: "Endpoint not found"
       }
-    })
-  );
+    });
+
+  });
+
 });
 
 server.listen(PORT, () => {
