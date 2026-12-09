@@ -1,6 +1,7 @@
 // Crea un servidor HTTP
 import { createServer } from "node:http";
 import { initializeData } from "./data/dataManager.js";
+import { getItems, getItemById } from "./services/itemService.js";
 
 const PORT = 3000;
 
@@ -155,6 +156,36 @@ const server = createServer((req, res) => {
 
   // Handle all requests and errors centrally.
   handleRequest(req, res, async () => {
+
+    // Get all items owned by the current user.
+    if (req.method === "GET" && req.url === "/api/items") {
+      const userId = getUserId(req);
+      const items = await getItems(userId);
+
+      sendJson(res, 200, {
+        success: true,
+        data: items
+      });
+
+      return;
+    }
+
+
+    // Get a specific item by its ID.
+    if (req.method === "GET" && req.url.startsWith("/api/items/")) {
+      const userId = getUserId(req);
+      const itemId = req.url.split("/")[3];
+
+      const item = await getItemById(userId, itemId);
+
+      sendJson(res, 200, {
+        success: true,
+        data: item
+      });
+
+      return;
+    }
+
 
     // Test endpoint: identify the current user.
     if (req.method === "GET" && req.url === "/api/test-user") {
