@@ -204,7 +204,7 @@ export async function updateItem(userId, itemId, input) {
       typeof input.expectedUpdatedAt !== "string" ||
       input.expectedUpdatedAt !== item.updatedAt
     ) {
-      throw new Error("ITEM_VERSION_CONFLICT");
+      throw new Error("VERSION_CONFLICT");
     }
 
     // Validar los datos del nuevo elemento

@@ -1,7 +1,7 @@
 // Crea un servidor HTTP
 import { createServer } from "node:http";
 import { initializeData } from "./data/dataManager.js";
-import { createItem, getItems, getItemById } from "./services/itemService.js";
+import { createItem, getItems, getItemById, updateItem } from "./services/itemService.js";
 
 const PORT = 3000;
 
@@ -165,6 +165,22 @@ const server = createServer((req, res) => {
       const item = await createItem(userId, body);
 
       sendJson(res, 201, {
+        success: true,
+        data: item
+      });
+
+      return;
+    }
+
+    // Update an existing item.
+    if (req.method === "PUT" && req.url.startsWith("/api/items/")) {
+      const userId = getUserId(req);
+      const itemId = req.url.split("/")[3];
+      const body = await readRequestBody(req);
+
+      const item = await updateItem(userId, itemId, body);
+
+      sendJson(res, 200, {
         success: true,
         data: item
       });
