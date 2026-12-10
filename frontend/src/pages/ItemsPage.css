@@ -174,6 +174,68 @@
   box-shadow: 0 0 0 3px var(--color-primary-light);
 }
 
+
+/* Filters and sorting */
+
+.items-filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.items-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 160px;
+}
+
+.items-filter label {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.items-filter select {
+  width: 100%;
+  padding: 10px 36px 10px 12px;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  outline: none;
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.items-filter select:hover {
+  border-color: var(--color-primary);
+}
+
+.items-filter select:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+
+.clear-filters-button {
+  padding: 10px 14px;
+  color: var(--color-primary);
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.clear-filters-button:hover {
+  background-color: var(--color-primary-light);
+}
+
+
 @media (max-width: 1024px) {
   .items-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
