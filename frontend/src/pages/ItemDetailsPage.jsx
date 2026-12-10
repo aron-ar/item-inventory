@@ -53,13 +53,24 @@ function ItemDetailsPage() {
           <h1>{item.name}</h1>
           <p>{item.description || 'No description provided.'}</p>
         </div>
-        <button
-          type="button"
-          className="back-to-items-button"
-          onClick={() => navigate('/items')}
-        >
-          Back to My Items
-        </button>
+        <div className="item-details-actions">
+          {item.ownerId === currentUser.id && (
+            <button
+              type="button"
+              onClick={() => navigate(`/items/${id}/edit`)}
+            >
+              Edit
+            </button>
+          )}
+
+          <button
+            type="button"
+            className="back-to-items-button"
+            onClick={() => navigate('/items')}
+          >
+            Back to My Items
+          </button>
+        </div>
       </div>
 
 

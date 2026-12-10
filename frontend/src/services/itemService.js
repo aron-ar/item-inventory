@@ -26,3 +26,16 @@ export function getItemById(userId, itemId) {
     },
   })
 }
+
+export function updateItem(userId, itemId, itemData, expectedUpdatedAt) {
+  return apiRequest(`/items/${itemId}`, {
+    method: 'PUT',
+    headers: {
+      'X-User-Id': userId,
+    },
+    body: JSON.stringify({
+      ...itemData,
+      expectedUpdatedAt,
+    }),
+  })
+}

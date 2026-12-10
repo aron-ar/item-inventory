@@ -11,6 +11,7 @@ import ItemDetailsPage from './pages/ItemDetailsPage'
 import GroupsPage from './pages/GroupsPage'
 import GroupDetailsPage from './pages/GroupDetailsPage'
 import NotFoundPage from './pages/NotFoundPage'
+import EditItemPage from './pages/EditItemPage'
 
 function App() {
   return (
@@ -21,6 +22,7 @@ function App() {
         <Route path="items" element={<ItemsPage />} />
         <Route path="items/new" element={<NewItemPage />} />
         <Route path="items/:id" element={<ItemDetailsPage />} />
+        <Route path="items/:id/edit" element={<EditItemPage />} />
 
         <Route path="groups" element={<GroupsPage />} />
         <Route path="groups/:id" element={<GroupDetailsPage />} />
