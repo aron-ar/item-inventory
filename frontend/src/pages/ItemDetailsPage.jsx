@@ -1,13 +1,124 @@
 
-import { useParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { useUser } from '../context/UserContext'
+import { getItemById } from '../services/itemService'
+import './ItemDetailsPage.css'
 
 function ItemDetailsPage() {
   const { id } = useParams()
+  const navigate = useNavigate()
+  const { currentUser } = useUser()
+
+  const [item, setItem] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (!currentUser) return
+
+    async function loadItem() {
+      setLoading(true)
+      setError('')
+
+      try {
+        const data = await getItemById(currentUser.id, id)
+        setItem(data)
+      } catch (err) {
+        setError(err.message)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    loadItem()
+  }, [currentUser, id])
+
+  if (loading) {
+    return <main className="page">Loading item...</main>
+  }
+
+  if (error) {
+    return <main className="page">{error}</main>
+  }
+
+  if (!item) {
+    return <main className="page">Item not found.</main>
+  }
 
   return (
     <main className="page">
-      <h1>Item Details</h1>
-      <p>Item ID: {id}</p>
+      <div className="item-details-header">
+        <div>
+          <h1>{item.name}</h1>
+          <p>{item.description || 'No description provided.'}</p>
+        </div>
+        <button
+          type="button"
+          className="back-to-items-button"
+          onClick={() => navigate('/items')}
+        >
+          Back to My Items
+        </button>
+      </div>
+
+
+      <section className="item-details-section">
+        <h2>Item Information</h2>
+
+        <div className="item-details-grid">
+          <div>
+            <span>Location</span>
+            <p>{item.location}</p>
+          </div>
+
+          <div>
+            <span>Quantity</span>
+            <p>{item.quantity}</p>
+          </div>
+
+          <div>
+            <span>Brand</span>
+            <p>{item.brand || 'Not specified'}</p>
+          </div>
+
+          <div>
+            <span>Model</span>
+            <p>{item.model || 'Not specified'}</p>
+          </div>
+
+          <div>
+            <span>Condition</span>
+            <p>{item.condition}</p>
+          </div>
+
+          <div>
+            <span>Management Decision</span>
+            <p>{item.managementDecision}</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="item-details-section">
+        <h2>Purchase Information</h2>
+
+        <div className="item-details-grid">
+          <div>
+            <span>Purchase Date</span>
+            <p>{item.purchaseDate || 'Not specified'}</p>
+          </div>
+
+          <div>
+            <span>Purchase Price</span>
+            <p>
+              {item.purchasePrice !== null &&
+                item.purchasePrice !== undefined
+                ? `${item.purchasePrice} ${item.purchaseCurrency}`
+                : 'Not specified'}
+            </p>
+          </div>
+        </div>
+      </section>
     </main>
   )
 }

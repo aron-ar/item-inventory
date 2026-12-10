@@ -18,3 +18,11 @@ export function createItem(userId, itemData) {
     body: JSON.stringify(itemData),
   })
 }
+
+export function getItemById(userId, itemId) {
+  return apiRequest(`/items/${itemId}`, {
+    headers: {
+      'X-User-Id': userId,
+    },
+  })
+}
