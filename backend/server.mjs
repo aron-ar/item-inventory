@@ -1,7 +1,7 @@
 // Crea un servidor HTTP
 import { createServer } from "node:http";
 import { initializeData, getData } from "./data/dataManager.js";
-import { createItem, getItems, getItemById, updateItem } from "./services/itemService.js";
+import { createItem, getItems, getItemById, updateItem, deleteItem } from "./services/itemService.js";
 import { getGroups, createGroup, createInvitation, getInvitations, acceptInvitation, rejectInvitation, removeGroupMember } from "./services/groupService.js";
 import { shareItemWithGroup, removeItemShare, createPublicLink, revokePublicLink, getPublicItemByToken } from "./services/sharingService.js";
 import { addNote, getNotes } from "./services/noteService.js";
@@ -235,6 +235,24 @@ const server = createServer((req, res) => {
       sendJson(res, 200, {
         success: true,
         data: item
+      });
+
+      return;
+    }
+
+    // Delete an existing item.
+    if (
+      req.method === "DELETE" &&
+      req.url.match(/^\/api\/items\/[^/]+$/)
+    ) {
+      const userId = getUserId(req);
+      const itemId = req.url.split("/")[3];
+
+      const result = await deleteItem(userId, itemId);
+
+      sendJson(res, 200, {
+        success: true,
+        data: result
       });
 
       return;

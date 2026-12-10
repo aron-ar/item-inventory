@@ -39,3 +39,12 @@ export function updateItem(userId, itemId, itemData, expectedUpdatedAt) {
     }),
   })
 }
+
+export function deleteItem(userId, itemId) {
+  return apiRequest(`/items/${itemId}`, {
+    method: 'DELETE',
+    headers: {
+      'X-User-Id': userId,
+    },
+  })
+}

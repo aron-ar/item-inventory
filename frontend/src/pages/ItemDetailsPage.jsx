@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useUser } from '../context/UserContext'
-import { getItemById } from '../services/itemService'
+import { getItemById, deleteItem } from '../services/itemService'
 import './ItemDetailsPage.css'
 
 function ItemDetailsPage() {
@@ -13,6 +13,8 @@ function ItemDetailsPage() {
   const [item, setItem] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+
+  const [deleting, setDeleting] = useState(false)
 
   useEffect(() => {
     if (!currentUser) return
@@ -33,6 +35,25 @@ function ItemDetailsPage() {
 
     loadItem()
   }, [currentUser, id])
+
+  async function handleDelete() {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${item.name}"? This action cannot be undone.`
+    )
+
+    if (!confirmed) return
+
+    setDeleting(true)
+    setError('')
+
+    try {
+      await deleteItem(currentUser.id, id)
+      navigate('/items')
+    } catch (err) {
+      setError(err.message)
+      setDeleting(false)
+    }
+  }
 
   if (loading) {
     return <main className="page">Loading item...</main>
@@ -55,12 +76,22 @@ function ItemDetailsPage() {
         </div>
         <div className="item-details-actions">
           {item.ownerId === currentUser.id && (
-            <button
-              type="button"
-              onClick={() => navigate(`/items/${id}/edit`)}
-            >
-              Edit
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => navigate(`/items/${id}/edit`)}
+              >
+                Edit
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={deleting}
+              >
+                {deleting ? 'Deleting...' : 'Delete'}
+              </button>
+            </>
           )}
 
           <button
