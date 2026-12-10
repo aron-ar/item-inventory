@@ -8,3 +8,13 @@ export function getItems(userId) {
     },
   })
 }
+
+export function createItem(userId, itemData) {
+  return apiRequest('/items', {
+    method: 'POST',
+    headers: {
+      'X-User-Id': userId,
+    },
+    body: JSON.stringify(itemData),
+  })
+}
