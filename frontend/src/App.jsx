@@ -1,18 +1,33 @@
 
+import { Routes, Route } from 'react-router-dom'
 import './App.css'
+
+import AppLayout from './components/layout/AppLayout'
+
+import DashboardPage from './pages/DashboardPage'
+import ItemsPage from './pages/ItemsPage'
+import NewItemPage from './pages/NewItemPage'
+import ItemDetailsPage from './pages/ItemDetailsPage'
+import GroupsPage from './pages/GroupsPage'
+import GroupDetailsPage from './pages/GroupDetailsPage'
+import NotFoundPage from './pages/NotFoundPage'
 
 function App() {
   return (
-    <div className="app">
-      <header className="app-header">
-        <h1>Personal Item Inventory</h1>
-      </header>
+    <Routes>
+      <Route path="/" element={<AppLayout />}>
+        <Route index element={<DashboardPage />} />
 
-      <main className="app-main">
-        <h2>Welcome</h2>
-        <p>Manage and organize your personal items.</p>
-      </main>
-    </div>
+        <Route path="items" element={<ItemsPage />} />
+        <Route path="items/new" element={<NewItemPage />} />
+        <Route path="items/:id" element={<ItemDetailsPage />} />
+
+        <Route path="groups" element={<GroupsPage />} />
+        <Route path="groups/:id" element={<GroupDetailsPage />} />
+
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
   )
 }
 
