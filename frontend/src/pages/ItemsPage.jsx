@@ -1,9 +1,269 @@
 
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useUser } from '../context/UserContext'
+import { getItems } from '../services/itemService'
+import { getCategories } from '../services/categoryService'
+import './ItemsPage.css'
+
 function ItemsPage() {
+  const { currentUser } = useUser()
+
+  const [items, setItems] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const [searchTerm, setSearchTerm] = useState('')
+  const [categories, setCategories] = useState([])
+  const [selectedCategory, setSelectedCategory] = useState('')
+  const [selectedCondition, setSelectedCondition] = useState('')
+  const [selectedDecision, setSelectedDecision] = useState('')
+  const [sortBy, setSortBy] = useState('name-asc')
+
+  const filteredItems = items.filter((item) => {
+    const matchesSearch = item.name
+      .toLowerCase()
+      .includes(searchTerm.trim().toLowerCase())
+
+    const matchesCategory =
+      !selectedCategory || item.categoryId === selectedCategory
+
+    const matchesCondition =
+      !selectedCondition || item.condition === selectedCondition
+
+    const matchesDecision =
+      !selectedDecision ||
+      item.managementDecision === selectedDecision
+
+    return (
+      matchesSearch &&
+      matchesCategory &&
+      matchesCondition &&
+      matchesDecision
+    )
+  })
+
+  const sortedItems = [...filteredItems].sort((a, b) => {
+    switch (sortBy) {
+      case 'name-asc':
+        return a.name.localeCompare(b.name)
+
+      case 'name-desc':
+        return b.name.localeCompare(a.name)
+
+      case 'quantity-desc':
+        return b.quantity - a.quantity
+
+      case 'quantity-asc':
+        return a.quantity - b.quantity
+
+      case 'newest':
+        return new Date(b.createdAt) - new Date(a.createdAt)
+
+      case 'oldest':
+        return new Date(a.createdAt) - new Date(b.createdAt)
+
+      default:
+        return 0
+    }
+  })
+
+  useEffect(() => {
+    if (!currentUser?.id) {
+      setItems([])
+      setLoading(false)
+      return
+    }
+
+    let isActive = true
+
+    async function loadItems() {
+      try {
+        setLoading(true)
+        setError(null)
+
+        const data = await getItems(currentUser.id)
+        const categoriesData = await getCategories()
+
+        if (isActive) {
+          setItems(data)
+          setCategories(categoriesData)
+        }
+      } catch (err) {
+        if (isActive) {
+          setError(err.message)
+        }
+      } finally {
+        if (isActive) {
+          setLoading(false)
+        }
+      }
+    }
+
+    loadItems()
+
+    return () => {
+      isActive = false
+    }
+  }, [currentUser?.id])
+
+  if (loading) {
+    return <main className="page">Loading items...</main>
+  }
+
+  if (error) {
+    return <main className="page">Error: {error}</main>
+  }
+
   return (
-    <main className="page">
-      <h1>My Items</h1>
-      <p>Manage and organize your personal items.</p>
+    <main className="items-page">
+      <header className="items-page-header">
+        <div>
+          <h1>My Items</h1>
+          <p>Manage and organize your personal inventory.</p>
+        </div>
+
+        <Link className="primary-button" to="/items/new">
+          + Add Item
+        </Link>
+      </header>
+
+      <div className="items-search">
+        <input
+          type="search"
+          placeholder="Search items by name..."
+          value={searchTerm}
+          onChange={(event) => setSearchTerm(event.target.value)}
+        />
+
+        <select
+          value={selectedCategory}
+          onChange={(event) => setSelectedCategory(event.target.value)}
+        >
+          <option value="">All categories</option>
+
+          {categories
+            .filter((category) => !category.parentId)
+            .map((parentCategory) => (
+              <optgroup key={parentCategory.id} label={parentCategory.name}>
+                <option value={parentCategory.id}>
+                  {parentCategory.name}
+                </option>
+
+                {categories
+                  .filter(
+                    (category) => category.parentId === parentCategory.id
+                  )
+                  .map((subcategory) => (
+                    <option key={subcategory.id} value={subcategory.id}>
+                      — {subcategory.name}
+                    </option>
+                  ))}
+              </optgroup>
+            ))}
+        </select>
+
+        <select
+          value={selectedCondition}
+          onChange={(event) => setSelectedCondition(event.target.value)}
+        >
+          <option value="">All conditions</option>
+          <option value="New">New</option>
+          <option value="Like new">Like new</option>
+          <option value="Good">Good</option>
+          <option value="Acceptable">Acceptable</option>
+          <option value="Poor">Poor</option>
+          <option value="For parts">For parts</option>
+        </select>
+
+        <select
+          value={selectedDecision}
+          onChange={(event) => setSelectedDecision(event.target.value)}
+        >
+          <option value="">All statuses</option>
+          <option value="In use">In use</option>
+          <option value="In storage">In storage</option>
+          <option value="Loaned">Loaned</option>
+          <option value="For sale">For sale</option>
+          <option value="Broken">Broken</option>
+          <option value="Needs repair">Needs repair</option>
+        </select>
+
+        <select
+          value={sortBy}
+          onChange={(event) => setSortBy(event.target.value)}
+        >
+          <option value="name-asc">Name (A–Z)</option>
+          <option value="name-desc">Name (Z–A)</option>
+          <option value="quantity-desc">Quantity (High to Low)</option>
+          <option value="quantity-asc">Quantity (Low to High)</option>
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+        </select>
+      </div>
+
+      <div className="items-toolbar">
+        <span className="items-count">
+          {filteredItems.length} {filteredItems.length === 1 ? 'item' : 'items'}
+        </span>
+      </div>
+
+
+      {items.length === 0 ? (
+        <div className="items-empty-state">
+          <h2>Your inventory is empty</h2>
+          <p>Start by adding your first personal item.</p>
+          <Link className="primary-button" to="/items/new">
+            Add your first item
+          </Link>
+        </div>
+      ) : filteredItems.length === 0 ? (
+        <div className="items-empty-state">
+          <h2>No items found</h2>
+          <p>Try adjusting your search or filters.</p>
+        </div>
+      ) : (
+        <section className="items-grid">
+          {sortedItems.map((item) => (
+            <article className="item-card" key={item.id}>
+              <div className="item-card-header">
+                <h2>{item.name}</h2>
+                <span className="item-quantity">
+                  Qty: {item.quantity}
+                </span>
+              </div>
+
+              <div className="item-card-details">
+                <p>
+                  <span>Category</span>
+                  {item.categoryId || 'Uncategorized'}
+                </p>
+
+                <p>
+                  <span>Location</span>
+                  {item.location}
+                </p>
+
+                <p>
+                  <span>Condition</span>
+                  {item.condition}
+                </p>
+
+                <p>
+                  <span>Status</span>
+                  {item.managementDecision}
+                </p>
+              </div>
+
+              <div className="item-card-footer">
+                <Link to={`/items/${item.id}`}>
+                  View details →
+                </Link>
+              </div>
+            </article>
+          ))}
+        </section>
+      )}
+
     </main>
   )
 }

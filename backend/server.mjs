@@ -1,6 +1,6 @@
 // Crea un servidor HTTP
 import { createServer } from "node:http";
-import { initializeData } from "./data/dataManager.js";
+import { initializeData, getData } from "./data/dataManager.js";
 import { createItem, getItems, getItemById, updateItem } from "./services/itemService.js";
 import { getGroups, createGroup, createInvitation, getInvitations, acceptInvitation, rejectInvitation, removeGroupMember } from "./services/groupService.js";
 import { shareItemWithGroup, removeItemShare, createPublicLink, revokePublicLink, getPublicItemByToken } from "./services/sharingService.js";
@@ -549,6 +549,30 @@ const server = createServer((req, res) => {
       sendJson(res, 200, {
         success: true,
         data: result
+      });
+
+      return;
+    }
+
+    // Get all predefined categories.
+    if (req.method === "GET" && req.url === "/api/categories") {
+      const data = await getData();
+
+      sendJson(res, 200, {
+        success: true,
+        data: data.categories
+      });
+
+      return;
+    }
+
+    // Get all predefined demo users.
+    if (req.method === "GET" && req.url === "/api/users") {
+      const data = await getData();
+
+      sendJson(res, 200, {
+        success: true,
+        data: data.users
       });
 
       return;
