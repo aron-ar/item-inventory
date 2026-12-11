@@ -2,7 +2,7 @@
 import { createServer } from "node:http";
 import { initializeData, getData } from "./data/dataManager.js";
 import { createItem, getItems, getItemById, updateItem, deleteItem } from "./services/itemService.js";
-import { getGroups, createGroup, createInvitation, getInvitations, acceptInvitation, rejectInvitation, removeGroupMember } from "./services/groupService.js";
+import { getGroups, getGroupById, createGroup, createInvitation, getInvitations, acceptInvitation, rejectInvitation, removeGroupMember } from "./services/groupService.js";
 import { shareItemWithGroup, removeItemShare, createPublicLink, revokePublicLink, getPublicItemByToken } from "./services/sharingService.js";
 import { addNote, getNotes } from "./services/noteService.js";
 
@@ -336,6 +336,24 @@ const server = createServer((req, res) => {
       sendJson(res, 200, {
         success: true,
         data: groups
+      });
+
+      return;
+    }
+
+    // Get a specific group by its ID.
+    if (
+      req.method === "GET" &&
+      req.url.match(/^\/api\/groups\/[^/]+$/)
+    ) {
+      const userId = getUserId(req);
+      const groupId = req.url.split("/")[3];
+
+      const group = await getGroupById(userId, groupId);
+
+      sendJson(res, 200, {
+        success: true,
+        data: group
       });
 
       return;

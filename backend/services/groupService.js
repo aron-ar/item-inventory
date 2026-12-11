@@ -65,44 +65,7 @@ export async function createGroup(userId, input) {
 
 
 
-
 export async function getGroups(userId) {
-  const data = await getData();
-
-  const userExists = data.users.some(
-    (user) => user.id === userId
-  );
-
-  if (!userExists) {
-    throw new Error("USER_NOT_FOUND");
-  }
-
-  return data.groups
-    .filter((group) => {
-      const isOwner = group.ownerId === userId;
-
-      const isMember = data.groupMembers.some(
-        (member) =>
-          member.groupId === group.id &&
-          member.userId === userId
-      );
-
-      return isOwner || isMember;
-    })
-    .map((group) => ({
-      ...group,
-      role: group.ownerId === userId ? "owner" : "member"
-    }));
-}
-
-
-
-
-
-
-
-
-export async function getGroupById(userId, groupId) {
   // Consulta los datos más recientes
   const data = await getData();
 
@@ -115,36 +78,91 @@ export async function getGroupById(userId, groupId) {
     throw new Error("USER_NOT_FOUND");
   }
 
-  // Encuentra el grupo solicitado
+  // Devolver solo grupos propiedad del usuario
+  return data.groups.filter(
+    (group) => group.ownerId === userId
+  );
+}
+
+
+
+
+
+export async function getGroupById(userId, groupId) {
+  const data = await getData()
+
+  // Verify that the user exists
+  const userExists = data.users.some(
+    (user) => user.id === userId
+  )
+
+  if (!userExists) {
+    throw new Error("USER_NOT_FOUND")
+  }
+
+  // Find the requested group
   const group = data.groups.find(
     (group) => group.id === groupId
-  );
+  )
 
   if (!group) {
-    throw new Error("GROUP_NOT_FOUND");
+    throw new Error("GROUP_NOT_FOUND")
   }
 
-  // Permitir el acceso al propietario del grupo
-  if (group.ownerId === userId) {
-    return group;
-  }
+  // Check whether the user is the owner or a group member
+  const isOwner = group.ownerId === userId
 
-  // Comprueba si el usuario es miembro de un grupo
   const isMember = data.groupMembers.some(
     (member) =>
       member.groupId === groupId &&
       member.userId === userId
-  );
+  )
 
-  if (!isMember) {
-    throw new Error("ACCESS_DENIED");
+  if (!isOwner && !isMember) {
+    throw new Error("ACCESS_DENIED")
   }
 
-  // Devuelve el grupo si el usuario es miembro
-  return group;
+  // Retrieve the group owner
+  const owner = data.users.find(
+    (user) => user.id === group.ownerId
+  )
+
+  // Build the members list, excluding the owner
+  // to avoid duplicates
+  const memberRecords = data.groupMembers.filter(
+    (member) =>
+      member.groupId === groupId &&
+      member.userId !== group.ownerId
+  )
+
+  const members = [
+    {
+      id: `owner-${group.id}`,
+      userId: group.ownerId,
+      displayName: owner?.displayName ?? "Unknown user",
+      joinedAt: group.createdAt,
+      role: "owner"
+    },
+    ...memberRecords.map((member) => {
+      const user = data.users.find(
+        (user) => user.id === member.userId
+      )
+
+      return {
+        id: member.id,
+        userId: member.userId,
+        displayName: user?.displayName ?? "Unknown user",
+        joinedAt: member.joinedAt,
+        role: "member"
+      }
+    })
+  ]
+
+  return {
+    ...group,
+    members
+  }
 }
-
-
 
 
 
