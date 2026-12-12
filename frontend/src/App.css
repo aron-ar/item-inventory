@@ -1,3 +1,4 @@
+/* Application layout */
 
 .app-layout {
   min-height: 100vh;
@@ -9,14 +10,22 @@
 /* Header */
 
 .app-header {
-  min-height: 68px;
+  width: 100%;
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.app-header-inner {
+  width: 100%;
+  max-width: 1440px;
+  min-height: 72px;
+  margin: 0 auto;
+  padding: 0 32px;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 32px;
-  padding: 0 32px;
-  background-color: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
 }
 
 .app-brand {
@@ -29,7 +38,8 @@
   color: var(--color-primary);
   font-size: 19px;
   font-weight: 700;
-  letter-spacing: -0.4px;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
 }
 
 /* Main navigation */
@@ -37,19 +47,23 @@
 .main-navigation {
   display: flex;
   align-items: center;
-  gap: 28px;
-  height: 68px;
+  align-self: stretch;
+  gap: 32px;
 }
 
 .main-navigation a {
   display: flex;
   align-items: center;
-  height: 100%;
+  padding: 0 2px;
+
   color: var(--color-text-secondary);
   font-size: 14px;
   font-weight: 500;
+
   border-bottom: 2px solid transparent;
-  transition: color 0.2s ease, border-color 0.2s ease;
+  transition:
+    color var(--transition-normal),
+    border-color var(--transition-normal);
 }
 
 .main-navigation a:hover {
@@ -58,7 +72,44 @@
 
 .main-navigation a.active {
   color: var(--color-primary);
+  font-weight: 600;
   border-bottom-color: var(--color-primary);
+}
+
+/* User selector */
+
+.user-selector {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.user-selector label {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.user-selector select {
+  min-width: 110px;
+  padding: 8px 30px 8px 10px;
+
+  color: var(--color-text);
+  background-color: var(--color-surface);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  font-size: 13px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color var(--transition-fast);
+}
+
+.user-selector select:hover,
+.user-selector select:focus {
+  border-color: var(--color-primary);
 }
 
 /* Page content */
@@ -73,17 +124,37 @@
 
 /* Responsive layout */
 
+@media (max-width: 900px) {
+  .app-header-inner {
+    gap: 20px;
+    padding: 0 24px;
+  }
+
+  .app-brand-name {
+    font-size: 17px;
+  }
+
+  .main-navigation {
+    gap: 20px;
+  }
+}
+
 @media (max-width: 768px) {
-  .app-header {
-    flex-direction: column;
-    align-items: flex-start;
+  .app-header-inner {
+    flex-wrap: wrap;
     gap: 0;
     padding: 16px 20px 0;
   }
 
-  .main-navigation {
+  .app-brand {
     width: 100%;
-    height: 52px;
+    margin-bottom: 12px;
+  }
+
+  .main-navigation {
+    order: 2;
+    width: 100%;
+    height: 48px;
     gap: 24px;
     overflow-x: auto;
   }
@@ -93,7 +164,36 @@
     font-size: 13px;
   }
 
+  .user-selector {
+    position: absolute;
+    top: 18px;
+    right: 20px;
+  }
+
+  .user-selector label {
+    display: none;
+  }
+
+  .user-selector select {
+    min-width: 100px;
+    padding: 7px 24px 7px 8px;
+  }
+
   .app-content {
     padding: 24px 20px;
+  }
+}
+
+@media (max-width: 380px) {
+  .app-brand-name {
+    font-size: 16px;
+  }
+
+  .main-navigation {
+    gap: 18px;
+  }
+
+  .app-content {
+    padding: 20px 16px;
   }
 }

@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import { useUser } from '../context/UserContext'
 import { getItems } from '../services/itemService'
@@ -82,13 +83,31 @@ function DashboardPage() {
 
       <section className="dashboard-metrics">
         <article className="dashboard-metric-card">
-          <span className="dashboard-metric-label">My Items</span>
+          <div className="dashboard-metric-top">
+            <span className="dashboard-metric-label">My Items</span>
+            <div className="dashboard-metric-icon">
+              <span className="icon-package" aria-hidden="true">▣</span>
+            </div>
+          </div>
+
           <span className="dashboard-metric-value">{itemCount}</span>
+          <span className="dashboard-metric-description">
+            Items in your inventory
+          </span>
         </article>
 
         <article className="dashboard-metric-card">
-          <span className="dashboard-metric-label">My Groups</span>
+          <div className="dashboard-metric-top">
+            <span className="dashboard-metric-label">My Groups</span>
+            <div className="dashboard-metric-icon">
+              <span className="icon-groups" aria-hidden="true">♧</span>
+            </div>
+          </div>
+
           <span className="dashboard-metric-value">{groupCount}</span>
+          <span className="dashboard-metric-description">
+            Groups you own
+          </span>
         </article>
       </section>
     </div>

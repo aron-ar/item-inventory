@@ -15,33 +15,35 @@ function AppLayout() {
   return (
     <div className="app-layout">
       <header className="app-header">
-        <div className="app-brand">
-          <span className="app-brand-name">
-            Personal Item Inventory
-          </span>
-        </div>
+        <div className="app-header-inner">
+          <div className="app-brand">
+            <span className="app-brand-name">
+              Personal Item Inventory
+            </span>
+          </div>
 
-        <nav className="main-navigation">
-          <NavLink to="/" end>Dashboard</NavLink>
-          <NavLink to="/items">My Items</NavLink>
-          <NavLink to="/groups">Groups</NavLink>
-        </nav>
+          <nav className="main-navigation">
+            <NavLink to="/" end>Dashboard</NavLink>
+            <NavLink to="/items">My Items</NavLink>
+            <NavLink to="/groups">Groups</NavLink>
+          </nav>
 
-        <div className="user-selector">
-          <label htmlFor="demo-user">Demo user</label>
+          <div className="user-selector">
+            <label htmlFor="demo-user">Demo user</label>
 
-          <select
-            id="demo-user"
-            value={currentUser?.id || ''}
-            onChange={handleUserChange}
-            disabled={loading}
-          >
-            {users.map((user) => (
-              <option key={user.id} value={user.id}>
-                {user.displayName}
-              </option>
-            ))}
-          </select>
+            <select
+              id="demo-user"
+              value={currentUser?.id || ''}
+              onChange={handleUserChange}
+              disabled={loading}
+            >
+              {users.map((user) => (
+                <option key={user.id} value={user.id}>
+                  {user.displayName}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       </header>
 

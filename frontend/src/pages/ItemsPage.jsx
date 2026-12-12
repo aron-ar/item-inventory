@@ -127,110 +127,114 @@ function ItemsPage() {
         </Link>
       </header>
 
+      <div className="items-controls">
+        <div className="items-search">
+          <input
+            type="search"
+            placeholder="Search items by name..."
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
+          />
+        </div>
 
-      <div className="items-search">
-        <input
-          type="search"
-          placeholder="Search items by name..."
-          value={searchTerm}
-          onChange={(event) => setSearchTerm(event.target.value)}
-        />
+        <div className="items-filters">
+          <div className="items-filter">
+            <label>Category</label>
+            <select
+              value={selectedCategory}
+              onChange={(event) => setSelectedCategory(event.target.value)}
+            >
+              <option value="">All categories</option>
+
+              {categories
+                .filter((category) => !category.parentId)
+                .map((parentCategory) => (
+                  <optgroup key={parentCategory.id} label={parentCategory.name}>
+                    <option value={parentCategory.id}>
+                      {parentCategory.name}
+                    </option>
+
+                    {categories
+                      .filter(
+                        (category) => category.parentId === parentCategory.id
+                      )
+                      .map((subcategory) => (
+                        <option key={subcategory.id} value={subcategory.id}>
+                          — {subcategory.name}
+                        </option>
+                      ))}
+                  </optgroup>
+                ))}
+            </select>
+          </div>
+
+          <div className="items-filter">
+            <label>Condition</label>
+            <select
+              value={selectedCondition}
+              onChange={(event) => setSelectedCondition(event.target.value)}
+            >
+              <option value="">All conditions</option>
+              <option value="New">New</option>
+              <option value="Like new">Like new</option>
+              <option value="Good">Good</option>
+              <option value="Acceptable">Acceptable</option>
+              <option value="Poor">Poor</option>
+              <option value="For parts">For parts</option>
+            </select>
+          </div>
+
+          <div className="items-filter">
+            <label>Status</label>
+            <select
+              value={selectedDecision}
+              onChange={(event) => setSelectedDecision(event.target.value)}
+            >
+              <option value="">All statuses</option>
+              <option value="In use">In use</option>
+              <option value="In storage">In storage</option>
+              <option value="Loaned">Loaned</option>
+              <option value="For sale">For sale</option>
+              <option value="Broken">Broken</option>
+              <option value="Needs repair">Needs repair</option>
+            </select>
+          </div>
+
+          <div className="items-filter">
+            <label>Sort by</label>
+            <select
+              value={sortBy}
+              onChange={(event) => setSortBy(event.target.value)}
+            >
+              <option value="name-asc">Name (A–Z)</option>
+              <option value="name-desc">Name (Z–A)</option>
+              <option value="quantity-desc">Quantity (High to Low)</option>
+              <option value="quantity-asc">Quantity (Low to High)</option>
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+            </select>
+          </div>
+          <button
+            type="button"
+            className="clear-filters-button"
+            onClick={() => {
+              setSearchTerm('')
+              setSelectedCategory('')
+              setSelectedCondition('')
+              setSelectedDecision('')
+              setSortBy('name-asc')
+            }}
+          >
+            Clear filters
+          </button>
+        </div>
       </div>
 
-      <div className="items-filters">
-        <div className="items-filter">
-          <label>Category</label>
-          <select
-            value={selectedCategory}
-            onChange={(event) => setSelectedCategory(event.target.value)}
-          >
-            <option value="">All categories</option>
-
-            {categories
-              .filter((category) => !category.parentId)
-              .map((parentCategory) => (
-                <optgroup key={parentCategory.id} label={parentCategory.name}>
-                  <option value={parentCategory.id}>
-                    {parentCategory.name}
-                  </option>
-
-                  {categories
-                    .filter(
-                      (category) => category.parentId === parentCategory.id
-                    )
-                    .map((subcategory) => (
-                      <option key={subcategory.id} value={subcategory.id}>
-                        — {subcategory.name}
-                      </option>
-                    ))}
-                </optgroup>
-              ))}
-          </select>
-        </div>
-
-        <div className="items-filter">
-          <label>Condition</label>
-          <select
-            value={selectedCondition}
-            onChange={(event) => setSelectedCondition(event.target.value)}
-          >
-            <option value="">All conditions</option>
-            <option value="New">New</option>
-            <option value="Like new">Like new</option>
-            <option value="Good">Good</option>
-            <option value="Acceptable">Acceptable</option>
-            <option value="Poor">Poor</option>
-            <option value="For parts">For parts</option>
-          </select>
-        </div>
-
-        <div className="items-filter">
-          <label>Status</label>
-          <select
-            value={selectedDecision}
-            onChange={(event) => setSelectedDecision(event.target.value)}
-          >
-            <option value="">All statuses</option>
-            <option value="In use">In use</option>
-            <option value="In storage">In storage</option>
-            <option value="Loaned">Loaned</option>
-            <option value="For sale">For sale</option>
-            <option value="Broken">Broken</option>
-            <option value="Needs repair">Needs repair</option>
-          </select>
-        </div>
-
-        <div className="items-filter">
-          <label>Sort by</label>
-          <select
-            value={sortBy}
-            onChange={(event) => setSortBy(event.target.value)}
-          >
-            <option value="name-asc">Name (A–Z)</option>
-            <option value="name-desc">Name (Z–A)</option>
-            <option value="quantity-desc">Quantity (High to Low)</option>
-            <option value="quantity-asc">Quantity (Low to High)</option>
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-          </select>
-        </div>
-        <button
-          type="button"
-          className="clear-filters-button"
-          onClick={() => {
-            setSearchTerm('')
-            setSelectedCategory('')
-            setSelectedCondition('')
-            setSelectedDecision('')
-            setSortBy('name-asc')
-          }}
-        >
-          Clear filters
-        </button>
-      </div>
 
 
       <div className="items-toolbar">
+        <h2>Your inventory</h2>
+
         <span className="items-count">
           {filteredItems.length} {filteredItems.length === 1 ? 'item' : 'items'}
         </span>
