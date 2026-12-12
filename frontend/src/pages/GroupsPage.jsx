@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useUser } from '../context/UserContext'
 import { getGroups, createGroup } from '../services/groupService'
+import './GroupsPage.css'
 
 function GroupsPage() {
   const navigate = useNavigate()
@@ -81,21 +82,38 @@ function GroupsPage() {
     return <main className="page">Error: {userError}</main>
   }
 
-  return (
-    <main className="page">
-      <h1>My Groups</h1>
-      <p>Manage your groups and shared inventory.</p>
 
-      <button onClick={() => setShowForm(!showForm)}>
-        {showForm ? 'Cancel' : 'Create Group'}
+  
+return (
+  <main className="groups-page">
+    <header className="groups-page-header">
+      <div>
+        <h1>My Groups</h1>
+        <p>Manage your groups and shared inventory.</p>
+      </div>
+
+      <button
+        className="primary-button"
+        onClick={() => setShowForm(!showForm)}
+      >
+        {showForm ? 'Cancel' : '+ Create Group'}
       </button>
+    </header>
 
-      {successMessage && <p>{successMessage}</p>}
-      {error && <p>Error: {error}</p>}
+    {successMessage && (
+      <p className="groups-success-message">{successMessage}</p>
+    )}
 
-      {showForm && (
+    {error && (
+      <p className="groups-error-message">Error: {error}</p>
+    )}
+
+    {showForm && (
+      <section className="group-form-container">
+        <h2>Create a new group</h2>
+
         <form onSubmit={handleCreateGroup}>
-          <div>
+          <div className="group-form-field">
             <label htmlFor="group-name">Group Name</label>
             <input
               id="group-name"
@@ -106,7 +124,7 @@ function GroupsPage() {
             />
           </div>
 
-          <div>
+          <div className="group-form-field">
             <label htmlFor="group-description">Description</label>
             <textarea
               id="group-description"
@@ -115,35 +133,60 @@ function GroupsPage() {
             />
           </div>
 
-          <button type="submit" disabled={creating}>
-            {creating ? 'Creating...' : 'Save Group'}
-          </button>
+          <div className="group-form-actions">
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => setShowForm(false)}
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              className="primary-button"
+              disabled={creating}
+            >
+              {creating ? 'Creating...' : 'Save Group'}
+            </button>
+          </div>
         </form>
-      )}
+      </section>
+    )}
 
-      {groups.length === 0 ? (
-        <p>You are not part of any groups yet.</p>
-      ) : (
-        <div>
-          {groups.map((group) => (
-            <article key={group.id}>
+    {groups.length === 0 ? (
+      <div className="groups-empty-state">
+        <h2>You are not part of any groups yet</h2>
+        <p>Create a group to start organizing your shared inventory.</p>
+      </div>
+    ) : (
+      <section className="groups-grid">
+        {groups.map((group) => (
+          <article className="group-card" key={group.id}>
+            <div className="group-card-header">
               <h2>{group.name}</h2>
+              <span className="group-role">{group.role}</span>
+            </div>
 
-              <p>{group.description || 'No description provided.'}</p>
+            <p className="group-description">
+              {group.description || 'No description provided.'}
+            </p>
 
-              <p>Role: {group.role}</p>
-
+            <div className="group-card-footer">
               <button
+                className="secondary-button"
                 onClick={() => navigate(`/groups/${group.id}`)}
               >
-                View Details
+                View Details →
               </button>
-            </article>
-          ))}
-        </div>
-      )}
-    </main>
-  )
+            </div>
+          </article>
+        ))}
+      </section>
+    )}
+  </main>
+)
+
 }
 
 export default GroupsPage

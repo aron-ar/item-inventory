@@ -1,8 +1,8 @@
-
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useUser } from '../context/UserContext'
 import { getGroupById } from '../services/groupService'
+import './GroupDetailsPage.css'
 
 function GroupDetailsPage() {
   const { id } = useParams()
@@ -47,45 +47,80 @@ function GroupDetailsPage() {
 
   const role = group.ownerId === currentUser.id ? 'Owner' : 'Member'
 
+
   return (
-    <main className="page">
-      <button onClick={() => navigate('/groups')}>
-        Back to My Groups
+    <main className="group-details-page">
+      <button
+        className="back-button"
+        onClick={() => navigate('/groups')}
+      >
+        ← Back to My Groups
       </button>
 
-      <h1>{group.name}</h1>
+      <header className="group-details-header">
+        <div>
+          <h1>{group.name}</h1>
+          <p className="group-details-description">
+            {group.description || 'No description provided.'}
+          </p>
+        </div>
 
-      <p>{group.description || 'No description provided.'}</p>
+        <span className="group-details-role">
+          {role}
+        </span>
+      </header>
 
-      <p>Role: {role}</p>
+      <section className="group-info-card">
+        <div className="group-info-item">
+          <span className="group-info-label">Your role</span>
+          <strong>{role}</strong>
+        </div>
 
-      <p>
-        Created at: {new Date(group.createdAt).toLocaleString()}
-      </p>
+        <div className="group-info-item">
+          <span className="group-info-label">Created at</span>
+          <strong>
+            {new Date(group.createdAt).toLocaleString()}
+          </strong>
+        </div>
+      </section>
 
-      <section>
-        <h2>Members ({group.members?.length ?? 0})</h2>
+      <section className="group-members-section">
+        <div className="group-members-header">
+          <h2>Members</h2>
+          <span className="group-members-count">
+            {group.members?.length ?? 0}
+          </span>
+        </div>
 
         {group.members?.length > 0 ? (
-          <ul>
+          <div className="group-members-list">
             {group.members.map((member) => (
-              <li key={member.id}>
-                <strong>{member.displayName}</strong>
-                {' — '}
-                {member.role === 'owner' ? 'Owner' : 'Member'}
-                <p>
-                  Joined at:{' '}
-                  {new Date(member.joinedAt).toLocaleString()}
-                </p>
-              </li>
+              <article className="group-member-card" key={member.id}>
+                <div className="group-member-info">
+                  <strong>{member.displayName}</strong>
+                  <span>
+                    {member.role === 'owner' ? 'Owner' : 'Member'}
+                  </span>
+                </div>
+
+                <div className="group-member-date">
+                  <span>Joined at</span>
+                  <strong>
+                    {new Date(member.joinedAt).toLocaleString()}
+                  </strong>
+                </div>
+              </article>
             ))}
-          </ul>
+          </div>
         ) : (
-          <p>No members found.</p>
+          <div className="group-members-empty">
+            <p>No members found.</p>
+          </div>
         )}
       </section>
     </main>
   )
+
 }
 
 export default GroupDetailsPage
