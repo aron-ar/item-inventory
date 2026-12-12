@@ -61,7 +61,7 @@ export async function shareItemWithGroup(userId, itemId, groupId) {
 }
 
 // Revoke an item's sharing relationship with a group.
-export async function removeItemShare(userId, itemId, groupId) {
+export async function removeItemShare(userId, shareId) {
   return updateData((data) => {
     // Verify that the user exists.
     const userExists = data.users.some(
@@ -72,9 +72,20 @@ export async function removeItemShare(userId, itemId, groupId) {
       throw new Error("USER_NOT_FOUND");
     }
 
-    // Verify that the item exists.
+    // Find the sharing relationship.
+    const shareIndex = data.itemShares.findIndex(
+      (share) => share.id === shareId
+    );
+
+    if (shareIndex === -1) {
+      throw new Error("ITEM_SHARE_NOT_FOUND");
+    }
+
+    const share = data.itemShares[shareIndex];
+
+    // Verify that the shared item exists.
     const item = data.items.find(
-      (item) => item.id === itemId
+      (item) => item.id === share.itemId
     );
 
     if (!item) {
@@ -86,37 +97,68 @@ export async function removeItemShare(userId, itemId, groupId) {
       throw new Error("ACCESS_DENIED");
     }
 
-    // Verify that the group exists.
-    const groupExists = data.groups.some(
-      (group) => group.id === groupId
-    );
-
-    if (!groupExists) {
-      throw new Error("GROUP_NOT_FOUND");
-    }
-
-    // Find the item-group relationship.
-    const shareIndex = data.itemShares.findIndex(
-      (share) =>
-        share.itemId === itemId &&
-        share.groupId === groupId
-    );
-
-    if (shareIndex === -1) {
-      throw new Error("ITEM_SHARE_NOT_FOUND");
-    }
-
     // Remove only the sharing relationship.
     data.itemShares.splice(shareIndex, 1);
 
-    return {
-      itemId,
-      groupId
-    };
+    return share;
   });
 }
 
 
+
+// Get authorized item sharing relationships.
+export async function getShares(userId, filters = {}) {
+  const data = await getData();
+
+  // Validate the requesting user.
+  const userExists = data.users.some(
+    (user) => user.id === userId
+  );
+
+  if (!userExists) {
+    throw new Error("USER_NOT_FOUND");
+  }
+
+  const { itemId, groupId } = filters;
+
+  // Filter sharing relationships by the requested resources.
+  return data.itemShares.filter((share) => {
+    if (itemId && share.itemId !== itemId) {
+      return false;
+    }
+
+    if (groupId && share.groupId !== groupId) {
+      return false;
+    }
+
+    const item = data.items.find(
+      (item) => item.id === share.itemId
+    );
+
+    const group = data.groups.find(
+      (group) => group.id === share.groupId
+    );
+
+    if (!item || !group) {
+      return false;
+    }
+
+    // Check whether the user owns the shared item.
+    const isItemOwner = item.ownerId === userId;
+
+    // Check whether the user owns the receiving group.
+    const isGroupOwner = group.ownerId === userId;
+
+    // Check whether the user belongs to the receiving group.
+    const isGroupMember = data.groupMembers.some(
+      (member) =>
+        member.groupId === share.groupId &&
+        member.userId === userId
+    );
+
+    return isItemOwner || isGroupOwner || isGroupMember;
+  });
+}
 
 
 

@@ -9,6 +9,8 @@ import {
   removeGroupMember,
   updateGroup
 } from '../services/groupService'
+import { getItemById } from '../services/itemService'
+import { getShares } from '../services/sharingService'
 import './GroupDetailsPage.css'
 
 function GroupDetailsPage() {
@@ -34,6 +36,8 @@ function GroupDetailsPage() {
   const [editDescription, setEditDescription] = useState('')
   const [savingChanges, setSavingChanges] = useState(false)
 
+  const [sharedItems, setSharedItems] = useState([])
+
   useEffect(() => {
     if (!currentUser) return
 
@@ -42,9 +46,10 @@ function GroupDetailsPage() {
         setLoading(true)
         setError(null)
 
-        const [groupData, invitationsData] = await Promise.all([
+        const [groupData, invitationsData, sharesData] = await Promise.all([
           getGroupById(currentUser.id, id),
           getInvitations(currentUser.id),
+          getShares(currentUser.id, { groupId: id }),
         ])
 
         setGroup(groupData)
@@ -56,6 +61,15 @@ function GroupDetailsPage() {
         )
 
         setPendingInvitations(groupPendingInvitations)
+
+        const sharedItemsData = await Promise.all(
+          sharesData.map((share) =>
+            getItemById(currentUser.id, share.itemId)
+          )
+        )
+
+        setSharedItems(sharedItemsData)
+
       } catch (err) {
         setError(err.message)
       } finally {
@@ -297,6 +311,44 @@ function GroupDetailsPage() {
             {new Date(group.createdAt).toLocaleString()}
           </strong>
         </div>
+      </section>
+
+      <section className="group-shared-items-section">
+        <div className="group-shared-items-header">
+          <h2>Shared Items</h2>
+          <span>{sharedItems.length}</span>
+        </div>
+
+        {sharedItems.length > 0 ? (
+          <div className="group-shared-items-list">
+            {sharedItems.map((item) => (
+              <article className="group-shared-item-card" key={item.id}>
+                <div className="group-shared-item-info">
+                  <h3>{item.name}</h3>
+
+                  <p>
+                    {item.description || 'No description provided.'}
+                  </p>
+
+                  {item.location && (
+                    <span>Location: {item.location}</span>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => navigate(`/items/${item.id}`)}
+                >
+                  View Item
+                </button>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p className="group-shared-items-empty">
+            No items have been shared with this group yet.
+          </p>
+        )}
       </section>
 
       {successMessage && (

@@ -13,7 +13,14 @@ import {
   rejectInvitation,
   removeGroupMember
 } from "./services/groupService.js";
-import { shareItemWithGroup, removeItemShare, createPublicLink, revokePublicLink, getPublicItemByToken } from "./services/sharingService.js";
+import {
+  getShares,
+  shareItemWithGroup,
+  removeItemShare,
+  createPublicLink,
+  revokePublicLink,
+  getPublicItemByToken
+} from "./services/sharingService.js";
 import { addNote, getNotes } from "./services/noteService.js";
 
 const PORT = 3000;
@@ -81,6 +88,10 @@ function sendError(res, error) {
     ITEM_NOT_FOUND: {
       statusCode: 404,
       message: "Item not found."
+    },
+    ITEM_SHARE_NOT_FOUND: {
+      statusCode: 404,
+      message: "Item sharing relationship not found."
     },
     GROUP_NOT_FOUND: {
       statusCode: 404,
@@ -234,6 +245,30 @@ const server = createServer((req, res) => {
       return;
     }
 
+    // Get authorized item sharing relationships.
+    if (
+      req.method === "GET" &&
+      req.url.startsWith("/api/shares")
+    ) {
+      const userId = getUserId(req);
+      const url = new URL(req.url, "http://localhost");
+
+      const itemId = url.searchParams.get("itemId");
+      const groupId = url.searchParams.get("groupId");
+
+      const shares = await getShares(userId, {
+        itemId,
+        groupId
+      });
+
+      sendJson(res, 200, {
+        success: true,
+        data: shares
+      });
+
+      return;
+    }
+
     // Update an existing item.
     if (req.method === "PUT" && req.url.startsWith("/api/items/")) {
       const userId = getUserId(req);
@@ -282,34 +317,32 @@ const server = createServer((req, res) => {
       return;
     }
 
+
     // Add a note to an item.
     if (
       req.method === "POST" &&
-      req.url.match(/^\/api\/items\/[^/]+\/notes$/)
+      req.url === "/api/notes"
     ) {
       const userId = getUserId(req);
-      const pathParts = req.url.split("/");
-      const itemId = pathParts[3];
       const body = await readRequestBody(req);
 
-      const note = await addNote(userId, itemId, body);
+      const note = await addNote(userId, body.itemId, body);
 
       sendJson(res, 201, {
         success: true,
         data: note
       });
-
       return;
     }
 
     // Get the chronological note history of an item.
     if (
       req.method === "GET" &&
-      req.url.match(/^\/api\/items\/[^/]+\/notes$/)
+      req.url.startsWith("/api/notes?")
     ) {
       const userId = getUserId(req);
-      const pathParts = req.url.split("/");
-      const itemId = pathParts[3];
+      const url = new URL(req.url, "http://localhost");
+      const itemId = url.searchParams.get("itemId");
 
       const notes = await getNotes(userId, itemId);
 
@@ -317,9 +350,9 @@ const server = createServer((req, res) => {
         success: true,
         data: notes
       });
-
       return;
     }
+
 
 
     // Get a specific item by its ID.
@@ -505,18 +538,14 @@ const server = createServer((req, res) => {
     // Share an item with a group.
     if (
       req.method === "POST" &&
-      req.url.startsWith("/api/items/") &&
-      req.url.endsWith("/shares")
+      req.url === "/api/shares"
     ) {
       const userId = getUserId(req);
-      const pathParts = req.url.split("/");
-      const itemId = pathParts[3];
-
       const body = await readRequestBody(req);
 
       const result = await shareItemWithGroup(
         userId,
-        itemId,
+        body.itemId,
         body.groupId
       );
 
@@ -528,22 +557,19 @@ const server = createServer((req, res) => {
       return;
     }
 
-    // Remove an item share from a group.
+
+    // Remove an item sharing relationship.
     if (
       req.method === "DELETE" &&
-      req.url.startsWith("/api/items/") &&
-      req.url.includes("/shares")
+      req.url.match(/^\/api\/shares\/[^/]+$/)
     ) {
       const userId = getUserId(req);
       const url = new URL(req.url, "http://localhost");
-      const pathParts = url.pathname.split("/");
-      const itemId = pathParts[3];
-      const groupId = url.searchParams.get("groupId");
+      const shareId = url.pathname.split("/")[3];
 
       const result = await removeItemShare(
         userId,
-        itemId,
-        groupId
+        shareId
       );
 
       sendJson(res, 200, {
@@ -553,6 +579,7 @@ const server = createServer((req, res) => {
 
       return;
     }
+
 
     // Create a public link for an item.
     if (

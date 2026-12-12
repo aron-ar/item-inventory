@@ -338,6 +338,92 @@
     color: #b91c1c;
 }
 
+/* Shared Items Section */
+.group-shared-items-section {
+    margin-top: 24px;
+}
+
+.group-shared-items-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.group-shared-items-header h2 {
+    margin: 0;
+}
+
+.group-shared-items-header span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 14px;
+    background-color: #e8eef7;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.group-shared-items-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+}
+
+.group-shared-item-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background-color: #ffffff;
+}
+
+.group-shared-item-info h3 {
+    margin: 0 0 8px;
+    font-size: 17px;
+}
+
+.group-shared-item-info p {
+    margin: 0 0 10px;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+.group-shared-item-info span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.group-shared-item-card button {
+    align-self: flex-start;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    background-color: #2563eb;
+    color: #ffffff;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.group-shared-item-card button:hover {
+    background-color: #1d4ed8;
+}
+
+.group-shared-items-empty {
+    padding: 20px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    color: #64748b;
+    text-align: center;
+}
+
 
 /* Responsive layout */
 @media (max-width: 640px) {
@@ -378,5 +464,13 @@
 
     .group-edit-form .form-actions button {
         flex: 1;
+    }
+
+    .group-shared-items-list {
+        grid-template-columns: 1fr;
+    }
+
+    .group-shared-item-card {
+        padding: 14px;
     }
 }
