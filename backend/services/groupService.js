@@ -106,7 +106,7 @@ export async function getGroups(userId) {
 
   return userGroups.map((group) => ({
     ...group,
-    role: group.ownerId === userId ? "Owner" : "Member"
+    role: group.ownerId === userId ? "owner" : "member"
   }));
 }
 
