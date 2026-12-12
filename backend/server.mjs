@@ -2,7 +2,17 @@
 import { createServer } from "node:http";
 import { initializeData, getData } from "./data/dataManager.js";
 import { createItem, getItems, getItemById, updateItem, deleteItem } from "./services/itemService.js";
-import { getGroups, getGroupById, createGroup, createInvitation, getInvitations, acceptInvitation, rejectInvitation, removeGroupMember } from "./services/groupService.js";
+import {
+  getGroups,
+  getGroupById,
+  createGroup,
+  updateGroup,
+  createInvitation,
+  getInvitations,
+  acceptInvitation,
+  rejectInvitation,
+  removeGroupMember
+} from "./services/groupService.js";
 import { shareItemWithGroup, removeItemShare, createPublicLink, revokePublicLink, getPublicItemByToken } from "./services/sharingService.js";
 import { addNote, getNotes } from "./services/noteService.js";
 
@@ -350,6 +360,25 @@ const server = createServer((req, res) => {
       const groupId = req.url.split("/")[3];
 
       const group = await getGroupById(userId, groupId);
+
+      sendJson(res, 200, {
+        success: true,
+        data: group
+      });
+
+      return;
+    }
+
+    // Update an existing group.
+    if (
+      req.method === "PUT" &&
+      req.url.match(/^\/api\/groups\/[^/]+$/)
+    ) {
+      const userId = getUserId(req);
+      const groupId = req.url.split("/")[3];
+      const body = await readRequestBody(req);
+
+      const group = await updateGroup(userId, groupId, body);
 
       sendJson(res, 200, {
         success: true,

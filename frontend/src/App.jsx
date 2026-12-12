@@ -26,6 +26,7 @@ function App() {
 
         <Route path="groups" element={<GroupsPage />} />
         <Route path="groups/:id" element={<GroupDetailsPage />} />
+        <Route path="groups/:id/members" element={<GroupDetailsPage />} />
 
         <Route path="*" element={<NotFoundPage />} />
       </Route>

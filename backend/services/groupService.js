@@ -65,11 +65,12 @@ export async function createGroup(userId, input) {
 
 
 
+
 export async function getGroups(userId) {
-  // Consulta los datos más recientes
+  // Read the latest persisted data
   const data = await getData();
 
-  // Verificar que el usuario existe
+  // Verify that the user exists
   const userExists = data.users.some(
     (user) => user.id === userId
   );
@@ -78,11 +79,37 @@ export async function getGroups(userId) {
     throw new Error("USER_NOT_FOUND");
   }
 
-  // Devolver solo grupos propiedad del usuario
-  return data.groups.filter(
+  // Get groups owned by the user
+  const ownedGroups = data.groups.filter(
     (group) => group.ownerId === userId
   );
+
+  // Get group IDs where the user is a member
+  const memberGroupIds = data.groupMembers
+    .filter((member) => member.userId === userId)
+    .map((member) => member.groupId);
+
+  // Get groups where the user is a member
+  const memberGroups = data.groups.filter(
+    (group) => memberGroupIds.includes(group.id)
+  );
+
+  // Combine both collections without duplicates
+  const userGroups = [
+    ...ownedGroups,
+    ...memberGroups.filter(
+      (group) => !ownedGroups.some(
+        (ownedGroup) => ownedGroup.id === group.id
+      )
+    )
+  ];
+
+  return userGroups.map((group) => ({
+    ...group,
+    role: group.ownerId === userId ? "Owner" : "Member"
+  }));
 }
+
 
 
 
@@ -435,7 +462,21 @@ export async function getInvitations(userId) {
     }
   );
 
-  return invitations;
+  return invitations.map((invitation) => {
+    const group = data.groups.find(
+      (group) => group.id === invitation.groupId
+    );
+
+    const inviter = data.users.find(
+      (user) => user.id === invitation.invitedByUserId
+    );
+
+    return {
+      ...invitation,
+      groupName: group?.name || "Unknown group",
+      invitedByDisplayName: inviter?.displayName || "Unknown user",
+    };
+  });
 }
 
 

@@ -1,17 +1,38 @@
+
 import { useEffect, useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, Navigate } from 'react-router-dom'
 import { useUser } from '../context/UserContext'
-import { getGroupById } from '../services/groupService'
+import {
+  getGroupById,
+  getInvitations,
+  createInvitation,
+  removeGroupMember,
+  updateGroup
+} from '../services/groupService'
 import './GroupDetailsPage.css'
 
 function GroupDetailsPage() {
   const { id } = useParams()
+  const isMembersPage = window.location.pathname.endsWith('/members')
   const navigate = useNavigate()
-  const { currentUser } = useUser()
+  const { currentUser, users } = useUser()
 
   const [group, setGroup] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+
+  const [pendingInvitations, setPendingInvitations] = useState([])
+  const [selectedUserId, setSelectedUserId] = useState('')
+  const [sendingInvitation, setSendingInvitation] = useState(false)
+  const [successMessage, setSuccessMessage] = useState('')
+
+  const [removingMemberId, setRemovingMemberId] = useState(null)
+  const [leavingGroup, setLeavingGroup] = useState(false)
+
+  const [isEditing, setIsEditing] = useState(false)
+  const [editName, setEditName] = useState('')
+  const [editDescription, setEditDescription] = useState('')
+  const [savingChanges, setSavingChanges] = useState(false)
 
   useEffect(() => {
     if (!currentUser) return
@@ -21,8 +42,20 @@ function GroupDetailsPage() {
         setLoading(true)
         setError(null)
 
-        const data = await getGroupById(currentUser.id, id)
-        setGroup(data)
+        const [groupData, invitationsData] = await Promise.all([
+          getGroupById(currentUser.id, id),
+          getInvitations(currentUser.id),
+        ])
+
+        setGroup(groupData)
+
+        const groupPendingInvitations = invitationsData.filter(
+          (invitation) =>
+            invitation.groupId === id &&
+            invitation.status === 'pending'
+        )
+
+        setPendingInvitations(groupPendingInvitations)
       } catch (err) {
         setError(err.message)
       } finally {
@@ -33,11 +66,123 @@ function GroupDetailsPage() {
     loadGroup()
   }, [currentUser, id])
 
+  async function handleSendInvitation(event) {
+    event.preventDefault()
+
+    if (!selectedUserId) {
+      setError('Please select a user.')
+      return
+    }
+
+    try {
+      setSendingInvitation(true)
+      setError(null)
+      setSuccessMessage('')
+
+      await createInvitation(currentUser.id, id, selectedUserId)
+
+      const invitationsData = await getInvitations(currentUser.id)
+
+      const groupPendingInvitations = invitationsData.filter(
+        (invitation) =>
+          invitation.groupId === id &&
+          invitation.status === 'pending'
+      )
+
+      setPendingInvitations(groupPendingInvitations)
+      setSelectedUserId('')
+      setSuccessMessage('Invitation sent successfully.')
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSendingInvitation(false)
+    }
+  }
+
+  async function handleRemoveMember(member) {
+    const confirmed = window.confirm(
+      `Are you sure you want to remove ${member.displayName} from this group?`
+    )
+
+    if (!confirmed) return
+
+    try {
+      setRemovingMemberId(member.userId)
+      setError(null)
+      setSuccessMessage('')
+
+      await removeGroupMember(currentUser.id, id, member.userId)
+
+      const updatedGroup = await getGroupById(currentUser.id, id)
+      setGroup(updatedGroup)
+
+      setSuccessMessage(`${member.displayName} was removed from the group.`)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setRemovingMemberId(null)
+    }
+  }
+
+  function handleStartEditing() {
+    setEditName(group.name)
+    setEditDescription(group.description || '')
+    setIsEditing(true)
+  }
+
+  async function handleSaveChanges() {
+    if (!editName.trim()) {
+      setError('Group name is required.')
+      return
+    }
+
+    try {
+      setSavingChanges(true)
+      setError(null)
+
+      await updateGroup(currentUser.id, id, {
+        name: editName.trim(),
+        description: editDescription.trim()
+      })
+
+      const updatedGroup = await getGroupById(currentUser.id, id)
+      setGroup(updatedGroup)
+      setIsEditing(false)
+      setSuccessMessage('Group updated successfully.')
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSavingChanges(false)
+    }
+  }
+
+  async function handleLeaveGroup() {
+    const confirmed = window.confirm(
+      `Are you sure you want to leave "${group.name}"?`
+    )
+
+    if (!confirmed) return
+
+    try {
+      setLeavingGroup(true)
+      setError(null)
+
+      await removeGroupMember(currentUser.id, id, currentUser.id)
+
+      navigate('/groups', {
+        state: { successMessage: `You left "${group.name}".` }
+      })
+    } catch (err) {
+      setError(err.message)
+      setLeavingGroup(false)
+    }
+  }
+
   if (!currentUser || loading) {
     return <main className="page">Loading group...</main>
   }
 
-  if (error) {
+  if (error && !group) {
     return <main className="page">Error: {error}</main>
   }
 
@@ -45,8 +190,25 @@ function GroupDetailsPage() {
     return <main className="page">Group not found.</main>
   }
 
-  const role = group.ownerId === currentUser.id ? 'Owner' : 'Member'
+  const isOwner = group.ownerId === currentUser.id
+  const role = isOwner ? 'Owner' : 'Member'
 
+  if (isMembersPage && !isOwner) {
+    return <Navigate to={`/groups/${id}`} replace />
+  }
+
+  const memberIds = group.members?.map((member) => member.userId) || []
+
+  const pendingUserIds = pendingInvitations.map(
+    (invitation) => invitation.invitedUserId
+  )
+
+  const availableUsers = users.filter(
+    (user) =>
+      user.id !== currentUser.id &&
+      !memberIds.includes(user.id) &&
+      !pendingUserIds.includes(user.id)
+  )
 
   return (
     <main className="group-details-page">
@@ -57,18 +219,71 @@ function GroupDetailsPage() {
         ← Back to My Groups
       </button>
 
-      <header className="group-details-header">
-        <div>
-          <h1>{group.name}</h1>
-          <p className="group-details-description">
-            {group.description || 'No description provided.'}
-          </p>
-        </div>
+      {isEditing ? (
+        <div className="group-edit-form">
+          <div className="form-group">
+            <label htmlFor="groupName">Group Name</label>
+            <input
+              id="groupName"
+              type="text"
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+              placeholder="Enter group name"
+            />
+          </div>
 
-        <span className="group-details-role">
-          {role}
-        </span>
-      </header>
+          <div className="form-group">
+            <label htmlFor="groupDescription">Description</label>
+            <textarea
+              id="groupDescription"
+              value={editDescription}
+              onChange={(e) => setEditDescription(e.target.value)}
+              placeholder="Enter group description"
+              rows="3"
+            />
+          </div>
+
+          <div className="form-actions">
+            <button
+              onClick={handleSaveChanges}
+              disabled={savingChanges}
+            >
+              {savingChanges ? 'Saving...' : 'Save Changes'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsEditing(false)}
+              disabled={savingChanges}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : (
+        <>
+          {
+            <header className="group-details-header">
+              <div>
+                <h1>{group.name}</h1>
+                <p className="group-details-description">
+                  {group.description || 'No description provided.'}
+                </p>
+              </div>
+
+              <span className="group-details-role">
+                {role}
+              </span>
+              {isOwner && !isMembersPage && !isEditing && (
+                <button onClick={handleStartEditing}>
+                  Edit Group
+                </button>
+              )}
+            </header>
+          }
+        </>
+      )}
+
 
       <section className="group-info-card">
         <div className="group-info-item">
@@ -83,6 +298,86 @@ function GroupDetailsPage() {
           </strong>
         </div>
       </section>
+
+      {successMessage && (
+        <p className="groups-success-message">{successMessage}</p>
+      )}
+
+      {error && (
+        <p className="groups-error-message">Error: {error}</p>
+      )}
+
+      {isMembersPage && isOwner && (
+        <section className="group-invitations-section">
+          <h2>Invite a user</h2>
+          <p>Select a user to invite them to this group.</p>
+
+          {availableUsers.length > 0 ? (
+            <form onSubmit={handleSendInvitation}>
+              <div className="group-invitation-form">
+                <select
+                  value={selectedUserId}
+                  onChange={(event) =>
+                    setSelectedUserId(event.target.value)
+                  }
+                  required
+                >
+                  <option value="">Select a user</option>
+
+                  {availableUsers.map((user) => (
+                    <option key={user.id} value={user.id}>
+                      {user.displayName}
+                    </option>
+                  ))}
+                </select>
+
+                <button
+                  type="submit"
+                  className="primary-button"
+                  disabled={sendingInvitation || !selectedUserId}
+                >
+                  {sendingInvitation ? 'Sending...' : 'Send Invitation'}
+                </button>
+              </div>
+            </form>
+          ) : (
+            <p>There are no available users to invite.</p>
+          )}
+
+          <div className="group-pending-invitations">
+            <h3>Pending Invitations</h3>
+
+            {pendingInvitations.length > 0 ? (
+              <div className="group-members-list">
+                {pendingInvitations.map((invitation) => (
+                  <article
+                    className="group-member-card"
+                    key={invitation.id}
+                  >
+                    <div className="group-member-info">
+                      <strong>
+                        {users.find(
+                          (user) => user.id === invitation.invitedUserId
+                        )?.displayName || 'Unknown user'}
+                      </strong>
+                      <span>Invitation pending</span>
+                    </div>
+
+                    <div className="group-member-date">
+                      <span>Sent at</span>
+                      <strong>
+                        {new Date(invitation.createdAt).toLocaleString()}
+                      </strong>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <p>No pending invitations.</p>
+            )}
+          </div>
+        </section>
+      )}
 
       <section className="group-members-section">
         <div className="group-members-header">
@@ -109,6 +404,19 @@ function GroupDetailsPage() {
                     {new Date(member.joinedAt).toLocaleString()}
                   </strong>
                 </div>
+
+                {isMembersPage && isOwner && member.userId !== group.ownerId && (
+                  <button
+                    type="button"
+                    className="danger-button"
+                    onClick={() => handleRemoveMember(member)}
+                    disabled={removingMemberId === member.userId}
+                  >
+                    {removingMemberId === member.userId
+                      ? 'Removing...'
+                      : 'Remove member'}
+                  </button>
+                )}
               </article>
             ))}
           </div>
@@ -118,9 +426,20 @@ function GroupDetailsPage() {
           </div>
         )}
       </section>
+      {!isOwner && !isMembersPage && (
+        <div className="group-leave-action">
+          <button
+            type="button"
+            className="danger-button"
+            onClick={handleLeaveGroup}
+            disabled={leavingGroup}
+          >
+            {leavingGroup ? 'Leaving...' : 'Leave group'}
+          </button>
+        </div>
+      )}
     </main>
   )
-
 }
 
 export default GroupDetailsPage

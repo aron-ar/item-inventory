@@ -1,4 +1,3 @@
-
 /* Page layout */
 .groups-page {
   width: 100%;
@@ -241,6 +240,68 @@
   border-top: 1px solid var(--color-border);
 }
 
+
+/* Group invitations section */
+.group-invitations-section {
+  padding: 24px;
+  margin-bottom: 36px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.group-invitations-section h2 {
+  margin-bottom: 8px;
+  color: var(--color-text);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.group-invitations-section>p {
+  margin-bottom: 20px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+/* Invitation form */
+.group-invitation-form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.group-invitation-form select {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 14px;
+}
+
+/* Pending invitations */
+.group-pending-invitations {
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border);
+}
+
+.group-pending-invitations h3 {
+  margin-bottom: 16px;
+  color: var(--color-text);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.group-pending-invitations>p {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+
 /* Responsive layout */
 @media (max-width: 1024px) {
   .groups-grid {
@@ -276,6 +337,19 @@
   }
 
   .group-form-actions button {
+    width: 100%;
+  }
+
+  .group-invitations-section {
+    padding: 20px;
+  }
+
+  .group-invitation-form {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .group-invitation-form button {
     width: 100%;
   }
 }
