@@ -8,6 +8,9 @@ import {
   getShares,
   createItemShare,
   removeItemShare,
+  getActivePublicLink,
+  createPublicLink,
+  revokePublicLink,
 } from '../services/sharingService'
 import { getNotes, addNote } from '../services/noteService'
 import './ItemDetailsPage.css'
@@ -33,6 +36,14 @@ function ItemDetailsPage() {
   const [sharingMessage, setSharingMessage] = useState('')
   const [sharingError, setSharingError] = useState('')
 
+  // Public link states
+  const [publicLink, setPublicLink] = useState(null)
+  const [loadingPublicLink, setLoadingPublicLink] = useState(false)
+  const [creatingPublicLink, setCreatingPublicLink] = useState(false)
+  const [revokingPublicLink, setRevokingPublicLink] = useState(false)
+  const [publicLinkMessage, setPublicLinkMessage] = useState('')
+  const [publicLinkError, setPublicLinkError] = useState('')
+
   const [notes, setNotes] = useState([])
   const [loadingNotes, setLoadingNotes] = useState(false)
   const [noteContent, setNoteContent] = useState('')
@@ -57,17 +68,20 @@ function ItemDetailsPage() {
         const notesData = await getNotes(currentUser.id, id)
         setNotes(notesData)
 
-        // Only the item owner can manage sharing.
+        // Only the item owner can manage sharing and public links.
         if (data.ownerId === currentUser.id) {
           setLoadingSharing(true)
+          setLoadingPublicLink(true)
 
-          const [groupsData, sharesData] = await Promise.all([
+          const [groupsData, sharesData, publicLinkData] = await Promise.all([
             getGroups(currentUser.id),
             getShares(currentUser.id, { itemId: id }),
+            getActivePublicLink(currentUser.id, id),
           ])
 
           setGroups(groupsData)
           setShares(sharesData)
+          setPublicLink(publicLinkData)
         }
       } catch (err) {
         setError(err.message)
@@ -75,6 +89,7 @@ function ItemDetailsPage() {
         setLoading(false)
         setLoadingSharing(false)
         setLoadingNotes(false)
+        setLoadingPublicLink(false)
       }
     }
 
@@ -133,6 +148,62 @@ function ItemDetailsPage() {
       setSharingError(err.message)
     } finally {
       setRemovingShareId('')
+    }
+  }
+
+  async function handleCreatePublicLink() {
+    setCreatingPublicLink(true)
+    setPublicLinkMessage('')
+    setPublicLinkError('')
+
+    try {
+      const result = await createPublicLink(currentUser.id, id)
+
+      setPublicLink(result)
+      setPublicLinkMessage('Public link created successfully.')
+    } catch (err) {
+      setPublicLinkError(err.message)
+    } finally {
+      setCreatingPublicLink(false)
+    }
+  }
+
+  async function handleRevokePublicLink() {
+    if (!publicLink) return
+
+    const confirmed = window.confirm(
+      'Are you sure you want to revoke this public link? Anyone using it will lose access.'
+    )
+
+    if (!confirmed) return
+
+    setRevokingPublicLink(true)
+    setPublicLinkMessage('')
+    setPublicLinkError('')
+
+    try {
+      await revokePublicLink(currentUser.id, publicLink.id)
+
+      setPublicLink(null)
+      setPublicLinkMessage('Public link revoked successfully.')
+    } catch (err) {
+      setPublicLinkError(err.message)
+    } finally {
+      setRevokingPublicLink(false)
+    }
+  }
+
+  async function handleCopyPublicLink() {
+    if (!publicLink) return
+
+    const publicUrl = `${window.location.origin}/shared/${publicLink.token}`
+
+    try {
+      await navigator.clipboard.writeText(publicUrl)
+      setPublicLinkMessage('Public link copied to clipboard.')
+      setPublicLinkError('')
+    } catch (err) {
+      setPublicLinkError('Unable to copy the public link.')
     }
   }
 
@@ -336,6 +407,69 @@ function ItemDetailsPage() {
                   >
                     {sharing ? 'Sharing...' : 'Share Item'}
                   </button>
+                </div>
+
+                <div className="sharing-subsection">
+                  <h3>Public Link</h3>
+
+                  {loadingPublicLink ? (
+                    <p>Loading public link...</p>
+                  ) : publicLink ? (
+                    <>
+                      <p>
+                        Anyone with this link can view this item without signing in.
+                      </p>
+
+                      <div className="sharing-form">
+                        <input
+                          type="text"
+                          value={`${window.location.origin}/shared/${publicLink.token}`}
+                          readOnly
+                        />
+
+                        <button
+                          type="button"
+                          onClick={handleCopyPublicLink}
+                        >
+                          Copy Link
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={handleRevokePublicLink}
+                          disabled={revokingPublicLink}
+                        >
+                          {revokingPublicLink ? 'Revoking...' : 'Revoke Link'}
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <p>
+                        This item does not have an active public link.
+                      </p>
+
+                      <button
+                        type="button"
+                        onClick={handleCreatePublicLink}
+                        disabled={creatingPublicLink}
+                      >
+                        {creatingPublicLink ? 'Generating...' : 'Generate Public Link'}
+                      </button>
+                    </>
+                  )}
+
+                  {publicLinkMessage && (
+                    <p className="sharing-message success">
+                      {publicLinkMessage}
+                    </p>
+                  )}
+
+                  {publicLinkError && (
+                    <p className="sharing-message error">
+                      {publicLinkError}
+                    </p>
+                  )}
                 </div>
 
                 {groups.every((group) =>

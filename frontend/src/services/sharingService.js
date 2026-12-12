@@ -33,3 +33,31 @@ export function removeItemShare(userId, shareId) {
     headers: { 'X-User-Id': userId },
   })
 }
+
+export function createPublicLink(userId, itemId) {
+  return apiRequest('/public-links', {
+    method: 'POST',
+    headers: { 'X-User-Id': userId },
+    body: JSON.stringify({ itemId }),
+  })
+}
+
+export function getPublicItem(token) {
+  return apiRequest(`/public-links/${encodeURIComponent(token)}`)
+}
+
+export function revokePublicLink(userId, linkId) {
+  return apiRequest(`/public-links/${linkId}`, {
+    method: 'DELETE',
+    headers: { 'X-User-Id': userId },
+  })
+}
+
+export function getActivePublicLink(userId, itemId) {
+  return apiRequest(
+    `/public-links?itemId=${encodeURIComponent(itemId)}`,
+    {
+      headers: { 'X-User-Id': userId },
+    }
+  )
+}

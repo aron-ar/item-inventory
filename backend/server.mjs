@@ -18,6 +18,7 @@ import {
   shareItemWithGroup,
   removeItemShare,
   createPublicLink,
+  getActivePublicLink,
   revokePublicLink,
   getPublicItemByToken
 } from "./services/sharingService.js";
@@ -104,6 +105,14 @@ function sendError(res, error) {
     PUBLIC_LINK_NOT_FOUND: {
       statusCode: 404,
       message: "Public link not found or no longer active."
+    },
+    PUBLIC_LINK_NOT_ACTIVE: {
+      statusCode: 409,
+      message: "The public link is no longer active."
+    },
+    INVALID_PUBLIC_LINK_QUERY: {
+      statusCode: 400,
+      message: "A valid item identifier is required."
     },
     INVALID_NOTE_DATA: {
       statusCode: 400,
@@ -581,19 +590,41 @@ const server = createServer((req, res) => {
     }
 
 
+    // Get the active public link for an item.
+    if (
+      req.method === "GET" &&
+      req.url.startsWith("/api/public-links?")
+    ) {
+      const userId = getUserId(req);
+      const url = new URL(req.url, "http://localhost");
+      const itemId = url.searchParams.get("itemId");
+
+      if (!itemId) {
+        throw new Error("INVALID_PUBLIC_LINK_QUERY");
+      }
+
+      const result = await getActivePublicLink(userId, itemId);
+
+      sendJson(res, 200, {
+        success: true,
+        data: result
+      });
+
+      return;
+    }
+
+
     // Create a public link for an item.
     if (
       req.method === "POST" &&
-      req.url.startsWith("/api/items/") &&
-      req.url.endsWith("/public-link")
+      req.url === "/api/public-links"
     ) {
       const userId = getUserId(req);
-      const pathParts = req.url.split("/");
-      const itemId = pathParts[3];
+      const body = await readRequestBody(req);
 
       const result = await createPublicLink(
         userId,
-        itemId
+        body.itemId
       );
 
       sendJson(res, 201, {
@@ -604,19 +635,18 @@ const server = createServer((req, res) => {
       return;
     }
 
-    // Revoke the active public link for an item.
+    // Revoke a public link by its ID.
     if (
       req.method === "DELETE" &&
-      req.url.startsWith("/api/items/") &&
-      req.url.endsWith("/public-link")
+      req.url.match(/^\/api\/public-links\/[^/]+$/)
     ) {
       const userId = getUserId(req);
-      const pathParts = req.url.split("/");
-      const itemId = pathParts[3];
+      const url = new URL(req.url, "http://localhost");
+      const linkId = url.pathname.split("/")[3];
 
       const result = await revokePublicLink(
         userId,
-        itemId
+        linkId
       );
 
       sendJson(res, 200, {
@@ -630,11 +660,10 @@ const server = createServer((req, res) => {
     // Get an item through a public link.
     if (
       req.method === "GET" &&
-      req.url.startsWith("/api/public/items/")
+      req.url.match(/^\/api\/public-links\/[^/]+$/)
     ) {
       const url = new URL(req.url, "http://localhost");
-      const pathParts = url.pathname.split("/");
-      const token = pathParts[4];
+      const token = url.pathname.split("/")[3];
 
       const result = await getPublicItemByToken(token);
 

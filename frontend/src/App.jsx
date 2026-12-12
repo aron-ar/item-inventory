@@ -12,10 +12,13 @@ import GroupsPage from './pages/GroupsPage'
 import GroupDetailsPage from './pages/GroupDetailsPage'
 import NotFoundPage from './pages/NotFoundPage'
 import EditItemPage from './pages/EditItemPage'
+import PublicItemPage from './pages/PublicItemPage'
 
 function App() {
   return (
     <Routes>
+      <Route path="/shared/:token" element={<PublicItemPage />} />
+
       <Route path="/" element={<AppLayout />}>
         <Route index element={<DashboardPage />} />
 
@@ -31,6 +34,7 @@ function App() {
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
+
   )
 }
 

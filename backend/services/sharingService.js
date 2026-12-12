@@ -233,8 +233,8 @@ export async function createPublicLink(userId, itemId) {
 
 
 
-// Revoke the active public link of an item.
-export async function revokePublicLink(userId, itemId) {
+// Revoke a public link by its ID.
+export async function revokePublicLink(userId, linkId) {
   return updateData((data) => {
     // Verify that the user exists.
     const userExists = data.users.some(
@@ -245,29 +245,32 @@ export async function revokePublicLink(userId, itemId) {
       throw new Error("USER_NOT_FOUND");
     }
 
-    // Verify that the item exists.
+    // Find the public link.
+    const publicLink = data.publicLinks.find(
+      (link) => link.id === linkId
+    );
+
+    if (!publicLink) {
+      throw new Error("PUBLIC_LINK_NOT_FOUND");
+    }
+
+    // Find the associated item.
     const item = data.items.find(
-      (item) => item.id === itemId
+      (item) => item.id === publicLink.itemId
     );
 
     if (!item) {
       throw new Error("ITEM_NOT_FOUND");
     }
 
-    // Only the item owner can revoke its public link.
+    // Only the item owner can revoke the public link.
     if (item.ownerId !== userId) {
       throw new Error("ACCESS_DENIED");
     }
 
-    // Find the active public link.
-    const publicLink = data.publicLinks.find(
-      (link) =>
-        link.itemId === itemId &&
-        link.status === "active"
-    );
-
-    if (!publicLink) {
-      throw new Error("PUBLIC_LINK_NOT_FOUND");
+    // Prevent revoking an already inactive link.
+    if (publicLink.status !== "active") {
+      throw new Error("PUBLIC_LINK_NOT_ACTIVE");
     }
 
     // Revoke the public link.
@@ -324,4 +327,42 @@ export async function getPublicItemByToken(token) {
     model: item.model,
     condition: item.condition
   };
+}
+
+
+// Get the active public link for an item.
+export async function getActivePublicLink(userId, itemId) {
+  const data = await getData();
+
+  // Verify that the user exists.
+  const userExists = data.users.some(
+    (user) => user.id === userId
+  );
+
+  if (!userExists) {
+    throw new Error("USER_NOT_FOUND");
+  }
+
+  // Verify that the item exists.
+  const item = data.items.find(
+    (item) => item.id === itemId
+  );
+
+  if (!item) {
+    throw new Error("ITEM_NOT_FOUND");
+  }
+
+  // Only the item owner can retrieve the public link.
+  if (item.ownerId !== userId) {
+    throw new Error("ACCESS_DENIED");
+  }
+
+  // Find the active public link.
+  const publicLink = data.publicLinks.find(
+    (link) =>
+      link.itemId === itemId &&
+      link.status === "active"
+  );
+
+  return publicLink || null;
 }
