@@ -1,12 +1,15 @@
-
+// randomUUID genera identificadores únicos mediante UUID
 import { randomUUID } from "node:crypto";
 import { getData, updateData } from "../data/dataManager.js";
 
+
+/*------------------Gestión de grupos-----------------------*/
+// Crea un nuevo grupo para un usuario específico
 export async function createGroup(userId, input) {
   let createdGroup;
 
   await updateData((data) => {
-    // Verificar que el usuario existe
+    // Verifica que el usuario existe
     const userExists = data.users.some(
       (user) => user.id === userId
     );
@@ -23,14 +26,14 @@ export async function createGroup(userId, input) {
     ) {
       throw new Error("INVALID_GROUP_DATA");
     }
-
+    // Valida nombre *
     if (
       typeof input.name !== "string" ||
       input.name.trim() === ""
     ) {
       throw new Error("INVALID_GROUP_NAME");
     }
-
+    //Valida descripción
     if (
       input.description !== undefined &&
       input.description !== null &&
@@ -61,16 +64,11 @@ export async function createGroup(userId, input) {
 }
 
 
-
-
-
-
-
+// Obtiene los grupos relacionados con un usuario (propietario o miembro)
 export async function getGroups(userId) {
-  // Read the latest persisted data
   const data = await getData();
 
-  // Verify that the user exists
+  // Verificar que el usuario existe
   const userExists = data.users.some(
     (user) => user.id === userId
   );
@@ -79,22 +77,22 @@ export async function getGroups(userId) {
     throw new Error("USER_NOT_FOUND");
   }
 
-  // Get groups owned by the user
+  // Obtener grupos propios del usuario
   const ownedGroups = data.groups.filter(
     (group) => group.ownerId === userId
   );
 
-  // Get group IDs where the user is a member
+  // Obtener los IDs de los grupos donde el usuario es miembro  
   const memberGroupIds = data.groupMembers
     .filter((member) => member.userId === userId)
     .map((member) => member.groupId);
 
-  // Get groups where the user is a member
+  // Obtener los grupos donde es miembro
   const memberGroups = data.groups.filter(
     (group) => memberGroupIds.includes(group.id)
   );
 
-  // Combine both collections without duplicates
+  // Combinar los grupos sin duplicados
   const userGroups = [
     ...ownedGroups,
     ...memberGroups.filter(
@@ -104,6 +102,7 @@ export async function getGroups(userId) {
     )
   ];
 
+  // Añadir el rol del usuario
   return userGroups.map((group) => ({
     ...group,
     role: group.ownerId === userId ? "owner" : "member"
@@ -111,14 +110,11 @@ export async function getGroups(userId) {
 }
 
 
-
-
-
-
+// Obtiene los detalles de un grupo específico, incluyendo su lista de miembros
 export async function getGroupById(userId, groupId) {
   const data = await getData()
 
-  // Verify that the user exists
+  // Verificar que el usuario existe
   const userExists = data.users.some(
     (user) => user.id === userId
   )
@@ -127,7 +123,7 @@ export async function getGroupById(userId, groupId) {
     throw new Error("USER_NOT_FOUND")
   }
 
-  // Find the requested group
+  // Buscar el grupo
   const group = data.groups.find(
     (group) => group.id === groupId
   )
@@ -136,7 +132,7 @@ export async function getGroupById(userId, groupId) {
     throw new Error("GROUP_NOT_FOUND")
   }
 
-  // Check whether the user is the owner or a group member
+  // Comprobar si el usuario es propietario o miembro
   const isOwner = group.ownerId === userId
 
   const isMember = data.groupMembers.some(
@@ -149,19 +145,19 @@ export async function getGroupById(userId, groupId) {
     throw new Error("ACCESS_DENIED")
   }
 
-  // Retrieve the group owner
+  // Recuperar la información del propietario
   const owner = data.users.find(
     (user) => user.id === group.ownerId
   )
 
-  // Build the members list, excluding the owner
-  // to avoid duplicates
+  // Obtener los miembros del grupo, excluyendo al propietario
   const memberRecords = data.groupMembers.filter(
     (member) =>
       member.groupId === groupId &&
       member.userId !== group.ownerId
   )
 
+  //Construir la lista de miembros
   const members = [
     {
       id: `owner-${group.id}`,
@@ -184,7 +180,7 @@ export async function getGroupById(userId, groupId) {
       }
     })
   ]
-
+  // Devolver el grupo con sus miembros
   return {
     ...group,
     members
@@ -192,10 +188,7 @@ export async function getGroupById(userId, groupId) {
 }
 
 
-
-
-
-
+// Permite actualizar un grupo existente
 export async function updateGroup(userId, groupId, input) {
   let updatedGroup;
 
@@ -223,7 +216,7 @@ export async function updateGroup(userId, groupId, input) {
       throw new Error("ACCESS_DENIED");
     }
 
-    // Validar la entrada
+    // Validar datos recibidos
     if (
       !input ||
       typeof input !== "object" ||
@@ -259,10 +252,7 @@ export async function updateGroup(userId, groupId, input) {
 }
 
 
-
-
-
-
+// Elimina un grupo y también elimina las relaciones asociadas
 export async function deleteGroup(userId, groupId) {
   let deletedGroup;
 
@@ -276,7 +266,7 @@ export async function deleteGroup(userId, groupId) {
       throw new Error("USER_NOT_FOUND");
     }
 
-    // Encuentra el grupo
+    // Buscar la posición del grupo
     const groupIndex = data.groups.findIndex(
       (group) => group.id === groupId
     );
@@ -285,9 +275,9 @@ export async function deleteGroup(userId, groupId) {
       throw new Error("GROUP_NOT_FOUND");
     }
 
+    // Verificar la propiedad
     const group = data.groups[groupIndex];
 
-    // Verificar la propiedad
     if (group.ownerId !== userId) {
       throw new Error("ACCESS_DENIED");
     }
@@ -298,7 +288,7 @@ export async function deleteGroup(userId, groupId) {
     // Eliminar el grupo
     data.groups.splice(groupIndex, 1);
 
-    // Eliminar todas las pertenencias a grupos
+    // Eliminar los miembros del grupo
     data.groupMembers = data.groupMembers.filter(
       (member) => member.groupId !== groupId
     );
@@ -318,16 +308,14 @@ export async function deleteGroup(userId, groupId) {
 }
 
 
+/* ------------Gestión de invitaciones----------------------------- */
 
-
-/* ------------Gestión de invitaciones------------------------------------------ */
-
-
+// Crea una invitación para que otro usuario se incorpore a un grupo
 export async function createInvitation(userId, input) {
   let newInvitation;
 
   await updateData((data) => {
-    // Verifica que el usuario que envía la invitación exista
+    // Verifica que el usuario que invita exista
     const inviterExists = data.users.some(
       (user) => user.id === userId
     );
@@ -345,6 +333,7 @@ export async function createInvitation(userId, input) {
       throw new Error("INVALID_INVITATION_DATA");
     }
 
+    // destructuring
     const { groupId, invitedUserId } = input;
 
     if (
@@ -356,7 +345,7 @@ export async function createInvitation(userId, input) {
       throw new Error("INVALID_INVITATION_DATA");
     }
 
-    // Encuentra el grupo
+    // Busca el grupo
     const group = data.groups.find(
       (group) => group.id === groupId
     );
@@ -426,13 +415,9 @@ export async function createInvitation(userId, input) {
 }
 
 
-
-
-
-
-
+// Obtiene las invitaciones relacionadas con un usuario
 export async function getInvitations(userId) {
-  // Leer los datos persistidos más recientes
+  // Leer los datos recientes
   const data = await getData();
 
   // Verificar que el usuario existe
@@ -445,7 +430,6 @@ export async function getInvitations(userId) {
   }
 
   // Devolver invitaciones relacionadas con el usuario.
-  // El propietario puede consultar todas las invitaciones de sus grupos, mientras que los destinatarios pueden consultar las que han recibido.
   const invitations = data.groupInvitations.filter(
     (invitation) => {
       // El usuario es el destinatario invitado
@@ -462,6 +446,7 @@ export async function getInvitations(userId) {
     }
   );
 
+  //Enriquecer la información de las invitaciones
   return invitations.map((invitation) => {
     const group = data.groups.find(
       (group) => group.id === invitation.groupId
@@ -480,14 +465,7 @@ export async function getInvitations(userId) {
 }
 
 
-
-
-
-
-
-
-
-
+// Permite a un usuario aceptar una invitación y se agrega al grupo
 export async function acceptInvitation(userId, invitationId) {
   let acceptedInvitation;
 
@@ -501,7 +479,7 @@ export async function acceptInvitation(userId, invitationId) {
       throw new Error("USER_NOT_FOUND");
     }
 
-    // Encuentra la invitación
+    // Busca la invitación
     const invitationIndex = data.groupInvitations.findIndex(
       (invitation) => invitation.id === invitationId
     );
@@ -512,7 +490,7 @@ export async function acceptInvitation(userId, invitationId) {
 
     const invitation = data.groupInvitations[invitationIndex];
 
-    // Verifica que el usuario sea el destinatario invitado.
+    // Verifica que el usuario sea el destinatario invitado
     if (invitation.invitedUserId !== userId) {
       throw new Error("ACCESS_DENIED");
     }
@@ -542,7 +520,7 @@ export async function acceptInvitation(userId, invitationId) {
       throw new Error("USER_ALREADY_MEMBER");
     }
 
-    // Prepara la marca de tiempo de aceptación
+    // Registrar la fecha de aceptación
     const respondedAt = new Date().toISOString();
 
     // Actualiza la invitación
@@ -567,10 +545,7 @@ export async function acceptInvitation(userId, invitationId) {
 }
 
 
-
-
-
-
+// Permite rechazar una invitación
 export async function rejectInvitation(userId, invitationId) {
   let rejectedInvitation;
 
@@ -584,7 +559,7 @@ export async function rejectInvitation(userId, invitationId) {
       throw new Error("USER_NOT_FOUND");
     }
 
-    // Encuentra la invitación
+    // Busca la invitación
     const invitationIndex = data.groupInvitations.findIndex(
       (invitation) => invitation.id === invitationId
     );
@@ -595,7 +570,7 @@ export async function rejectInvitation(userId, invitationId) {
 
     const invitation = data.groupInvitations[invitationIndex];
 
-    // Verifica que el usuario sea el destinatario invitado.
+    // Verifica que el usuario sea el destinatario invitado
     if (invitation.invitedUserId !== userId) {
       throw new Error("ACCESS_DENIED");
     }
@@ -619,9 +594,7 @@ export async function rejectInvitation(userId, invitationId) {
 }
 
 
-
-
-
+// Permite eliminar a un miembro o que un miembro abandone el grupo
 export async function removeGroupMember(userId, groupId, targetUserId) {
   await updateData((data) => {
     // Validar al solicitante
@@ -651,15 +624,14 @@ export async function removeGroupMember(userId, groupId, targetUserId) {
       throw new Error("USER_NOT_FOUND");
     }
 
-    // Evitar la eliminación del propietario del grupo
+    // Evitar la eliminación del propietario
     if (targetUserId === group.ownerId) {
       throw new Error("GROUP_OWNER_CANNOT_BE_REMOVED");
     }
 
-    // Comprobar los permisos del solicitante
-    // identificar si quien realiza la operación es el propietario del grupo
+    // Propietario del grupo elimina
     const isGroupOwner = group.ownerId === userId;
-    // Identificación de una salida voluntaria
+    // Salida voluntaria
     const isLeavingOwnMembership = userId === targetUserId;
 
 

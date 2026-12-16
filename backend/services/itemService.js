@@ -1,13 +1,14 @@
+// randomUUID genera identificadores únicos mediante UUID
 import { randomUUID } from "node:crypto";
 import { getData, updateData } from "../data/dataManager.js";
 import { validateItemInput } from "../utils/validators.js";
 
-
+// Crea un nuevo objeto en el inventario de un usuario
 export async function createItem(userId, input) {
   let createdItem;
 
   await updateData((data) => {
-    // Verificar que el usuario existe
+    // Verifica que el usuario existe
     const userExists = data.users.some(
       (user) => user.id === userId
     );
@@ -16,7 +17,7 @@ export async function createItem(userId, input) {
       throw new Error("USER_NOT_FOUND");
     }
 
-    // Validate the input structure.
+    // Valida el input
     if (
       !input ||
       typeof input !== "object" ||
@@ -24,7 +25,6 @@ export async function createItem(userId, input) {
     ) {
       throw new Error("INVALID_ITEM_DATA");
     }
-
 
     // Validar los datos del elemento
     const errors = validateItemInput(input, data.categories);
@@ -35,7 +35,7 @@ export async function createItem(userId, input) {
       throw error;
     }
 
-    // Normalizar los campos opcionales
+    // Normalizar los campos
     const itemData = {
       name: input.name.trim(),
       description: input.description?.trim() || null,
@@ -70,7 +70,7 @@ export async function createItem(userId, input) {
 }
 
 
-
+// Obtiene los objetos que pertenecen a un usuario
 export async function getItems(userId) {
   // Consulta los datos más recientes
   const data = await getData();
@@ -91,14 +91,12 @@ export async function getItems(userId) {
 }
 
 
-
-
-
+// Permite consultar un objeto específico
 export async function getItemById(userId, itemId) {
   // Consulta los datos más recientes
   const data = await getData();
 
-  // Verificar que el usuario existe
+  // Verifica que el usuario existe
   const userExists = data.users.some(
     (user) => user.id === userId
   );
@@ -107,7 +105,7 @@ export async function getItemById(userId, itemId) {
     throw new Error("USER_NOT_FOUND");
   }
 
-  // Encuentra el artículo solicitado
+  // Busca el artículo solicitado
   const item = data.items.find(
     (item) => item.id === itemId
   );
@@ -122,26 +120,26 @@ export async function getItemById(userId, itemId) {
   }
 
   // Comprobar el acceso a través de grupos compartidos
-  //data.itemShares.some -> comprueba si existe al menos una relación de compartición que permita al usuario acceder al objeto. Dentro de esa comprobación verificamos si el usuario es propietario del grupo o miembro del mismo.
   const hasGroupAccess = data.itemShares.some((share) => {
+    // Verifica si el articulo esta compartido con un grupo
     if (share.itemId !== itemId) {
       return false;
     }
 
+    // Encuentra el grupo correspondiente
     const group = data.groups.find(
       (group) => group.id === share.groupId
     );
-
     if (!group) {
       return false;
     }
 
-    // El propietario del grupo tiene acceso sin necesidad de un registro GroupMember
+    // Verifica si el usuario es el propietario del grupo
     if (group.ownerId === userId) {
       return true;
     }
 
-    // Compruebe si el usuario es miembro del grupo
+    // Comprueba si el usuario es miembro del grupo
     return data.groupMembers.some(
       (member) =>
         member.groupId === group.id &&
@@ -158,15 +156,12 @@ export async function getItemById(userId, itemId) {
 }
 
 
-
-
-
-
+// Actualiza un objeto existente
 export async function updateItem(userId, itemId, input) {
   let updatedItem;
 
   await updateData((data) => {
-    // Verificar que el usuario existe
+    // Verifica que el usuario existe
     const userExists = data.users.some(
       (user) => user.id === userId
     );
@@ -175,7 +170,7 @@ export async function updateItem(userId, itemId, input) {
       throw new Error("USER_NOT_FOUND");
     }
 
-    // Encuentra el artículo
+    // Busca el objeto
     const item = data.items.find(
       (item) => item.id === itemId
     );
@@ -188,7 +183,7 @@ export async function updateItem(userId, itemId, input) {
     if (item.ownerId !== userId) {
       throw new Error("ACCESS_DENIED");
     }
-
+    // Validar el input
     if (
       !input ||
       typeof input !== "object" ||
@@ -199,7 +194,6 @@ export async function updateItem(userId, itemId, input) {
 
 
     // Verifica la versión del elemento (control de versiones)
-    // Si alguien modificó el objeto después de que el usuario lo consultó, los timestamps ya no coincidirán. La actualización se rechazará y no se sobrescribirán los cambios anteriores.
     if (
       typeof input.expectedUpdatedAt !== "string" ||
       input.expectedUpdatedAt !== item.updatedAt
@@ -209,7 +203,6 @@ export async function updateItem(userId, itemId, input) {
 
     // Validar los datos del nuevo elemento
     const errors = validateItemInput(input, data.categories);
-
     if (errors.length > 0) {
       const error = new Error("INVALID_ITEM_DATA");
       error.details = errors;
@@ -251,12 +244,7 @@ export async function updateItem(userId, itemId, input) {
 }
 
 
-
-
-
-
-
-
+// Elimina un objeto del inventario
 export async function deleteItem(userId, itemId) {
   let deletedItem;
 
@@ -270,7 +258,7 @@ export async function deleteItem(userId, itemId) {
       throw new Error("USER_NOT_FOUND");
     }
 
-    // Encuentra el artículo
+    // Busca el artículo
     const itemIndex = data.items.findIndex(
       (item) => item.id === itemId
     );
@@ -279,6 +267,7 @@ export async function deleteItem(userId, itemId) {
       throw new Error("ITEM_NOT_FOUND");
     }
 
+    // Obtiene el artículo
     const item = data.items[itemIndex];
 
     // Verificar la propiedad

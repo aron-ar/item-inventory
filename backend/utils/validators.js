@@ -1,3 +1,4 @@
+//Constantes que contienen los valores permitidos para determinados campos de un objeto
 const ITEM_CONDITIONS = [
   "New",
   "Like new",
@@ -36,18 +37,18 @@ function isValidDate(value) {
   );
 }
 
-// Comprueba si existe una categoría
-// Se pueden seleccionar tanto categorías principales como subcategorías
+// Comprueba si existe una categoría. Permite seleccionar tanto categorías principales como subcategorías
 function categoryExists(categoryId, categories) {
   return categories.some(
     (category) => category.id === categoryId
   );
 }
 
+
 // Valida los datos recibidos al crear o actualizar un elemento
 export function validateItemInput(input, categories) {
   const errors = [];
-
+  // Comprueba que el input es un objeto válido
   if (
     input === null ||
     typeof input !== "object" ||
@@ -61,6 +62,7 @@ export function validateItemInput(input, categories) {
     ];
   }
 
+  // Comprueba que categories es un array
   if (!Array.isArray(categories)) {
     return [
       {
@@ -70,7 +72,7 @@ export function validateItemInput(input, categories) {
     ];
   }
 
-  // Nombre
+  // Comprueba Nombre *
   if (
     typeof input.name !== "string" ||
     input.name.trim() === ""
@@ -81,7 +83,7 @@ export function validateItemInput(input, categories) {
     });
   }
 
-  // Descripición
+  // Comprueba Descripción
   if (
     input.description !== undefined &&
     input.description !== null &&
@@ -93,7 +95,7 @@ export function validateItemInput(input, categories) {
     });
   }
 
-  // Categoría
+  // Comprueba Categoría *
   if (
     typeof input.categoryId !== "string" ||
     !categoryExists(input.categoryId, categories)
@@ -104,7 +106,7 @@ export function validateItemInput(input, categories) {
     });
   }
 
-  // Ubicación
+  // Comprueba Ubicación *
   if (
     typeof input.location !== "string" ||
     input.location.trim() === ""
@@ -115,7 +117,7 @@ export function validateItemInput(input, categories) {
     });
   }
 
-  // Cantidad
+  // Comprueba Cantidad
   if (
     !Number.isInteger(input.quantity) ||
     input.quantity < 1
@@ -126,7 +128,7 @@ export function validateItemInput(input, categories) {
     });
   }
 
-  // Marca
+  // Comprueba Marca
   if (
     input.brand !== undefined &&
     input.brand !== null &&
@@ -138,7 +140,7 @@ export function validateItemInput(input, categories) {
     });
   }
 
-  // Modelo
+  // Comprueba Modelo
   if (
     input.model !== undefined &&
     input.model !== null &&
@@ -150,7 +152,7 @@ export function validateItemInput(input, categories) {
     });
   }
 
-  // Condición física
+  // Comprueba Condición física incluido en ITEM_CONDITIONS *
   if (!ITEM_CONDITIONS.includes(input.condition)) {
     errors.push({
       field: "condition",
@@ -158,7 +160,7 @@ export function validateItemInput(input, categories) {
     });
   }
 
-  // Decisión de uso
+  // Comprueba Decisión de uso incluido en ITEM_MANAGEMENT_DECISIONS *
   if (!ITEM_MANAGEMENT_DECISIONS.includes(input.managementDecision)) {
     errors.push({
       field: "managementDecision",
@@ -166,7 +168,7 @@ export function validateItemInput(input, categories) {
     });
   }
 
-  // Fecha de compra
+  // Comprueba Fecha de compra
   if (
     input.purchaseDate !== undefined &&
     input.purchaseDate !== null &&
@@ -179,7 +181,7 @@ export function validateItemInput(input, categories) {
     });
   }
 
-  // Precio de compra
+  // Comprueba Precio de compra
   const hasPurchasePrice =
     input.purchasePrice !== undefined &&
     input.purchasePrice !== null;
@@ -198,7 +200,7 @@ export function validateItemInput(input, categories) {
     });
   }
 
-  // Moneda de compra
+  // Comprueba Moneda de compra
   const hasPurchaseCurrency =
     input.purchaseCurrency !== undefined &&
     input.purchaseCurrency !== null &&

@@ -1,4 +1,3 @@
-
 const demoUsers = [
   {
     id: "user-001",
@@ -240,11 +239,12 @@ const categoryDefinitions = [
   }
 ];
 
+// Transforma las definiciones de categorias en una colección plana de categorías
 function createCategories() {
   const categories = [];
 
   categoryDefinitions.forEach((definition, index) => {
-    // Add the main category.
+    // Agrega categoorias principales
     categories.push({
       id: definition.id,
       name: definition.name,
@@ -252,7 +252,7 @@ function createCategories() {
       sortOrder: index + 1
     });
 
-    // Add its subcategories.
+    // Agrega sus subcategorías
     definition.subcategories.forEach((subcategory, subIndex) => {
       const subcategoryId = subcategory
         .toLowerCase()
@@ -271,6 +271,7 @@ function createCategories() {
   return categories;
 }
 
+// Construye y devuelve la estructura inicial completa que necesita el backend.
 export function createInitialData() {
   const createdAt = new Date().toISOString();
 

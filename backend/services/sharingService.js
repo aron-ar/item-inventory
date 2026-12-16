@@ -1,10 +1,12 @@
+// randomBytes: genera bytes aleatorios
 import { randomBytes, randomUUID } from "node:crypto";
 import { getData, updateData } from "../data/dataManager.js";
 
 // Compartir un elemento con un grupo
 export async function shareItemWithGroup(userId, itemId, groupId) {
   return updateData((data) => {
-    // Verify that the user exists.
+
+    // Verifica que el usuario existe
     const userExists = data.users.some(
       (user) => user.id === userId
     );
@@ -13,7 +15,7 @@ export async function shareItemWithGroup(userId, itemId, groupId) {
       throw new Error("USER_NOT_FOUND");
     }
 
-    // Verify that the item exists.
+    // Verifica que item existe
     const item = data.items.find(
       (item) => item.id === itemId
     );
@@ -22,12 +24,12 @@ export async function shareItemWithGroup(userId, itemId, groupId) {
       throw new Error("ITEM_NOT_FOUND");
     }
 
-    // Only the item owner can share it.
+    // User es propietario del item
     if (item.ownerId !== userId) {
       throw new Error("ACCESS_DENIED");
     }
 
-    // Verify that the group exists.
+    // Verifica que el grupo  existe
     const groupExists = data.groups.some(
       (group) => group.id === groupId
     );
@@ -36,7 +38,7 @@ export async function shareItemWithGroup(userId, itemId, groupId) {
       throw new Error("GROUP_NOT_FOUND");
     }
 
-    // Prevent duplicate item-group relationships.
+    // Comprueba si el artículo ya está compartido con ese grupo
     const existingShare = data.itemShares.some(
       (share) =>
         share.itemId === itemId &&
@@ -47,6 +49,7 @@ export async function shareItemWithGroup(userId, itemId, groupId) {
       throw new Error("ITEM_ALREADY_SHARED_WITH_GROUP");
     }
 
+    // Crea la relación
     const share = {
       id: randomUUID(),
       itemId,
@@ -60,10 +63,10 @@ export async function shareItemWithGroup(userId, itemId, groupId) {
   });
 }
 
-// Revoke an item's sharing relationship with a group.
+// Revoca la compartición de un artículo con un grupo
 export async function removeItemShare(userId, shareId) {
   return updateData((data) => {
-    // Verify that the user exists.
+    // Verifica que el usuario existe
     const userExists = data.users.some(
       (user) => user.id === userId
     );
@@ -72,7 +75,7 @@ export async function removeItemShare(userId, shareId) {
       throw new Error("USER_NOT_FOUND");
     }
 
-    // Find the sharing relationship.
+    // Busca la relación de compartido
     const shareIndex = data.itemShares.findIndex(
       (share) => share.id === shareId
     );
@@ -81,9 +84,10 @@ export async function removeItemShare(userId, shareId) {
       throw new Error("ITEM_SHARE_NOT_FOUND");
     }
 
+    // Recupera la relación
     const share = data.itemShares[shareIndex];
 
-    // Verify that the shared item exists.
+    // Verifica que el articulo exista
     const item = data.items.find(
       (item) => item.id === share.itemId
     );
@@ -92,12 +96,12 @@ export async function removeItemShare(userId, shareId) {
       throw new Error("ITEM_NOT_FOUND");
     }
 
-    // Only the item owner can revoke sharing.
+    // Solo el propietario puede eliminar
     if (item.ownerId !== userId) {
       throw new Error("ACCESS_DENIED");
     }
 
-    // Remove only the sharing relationship.
+    // Elimina la relación de compartición
     data.itemShares.splice(shareIndex, 1);
 
     return share;
@@ -105,12 +109,11 @@ export async function removeItemShare(userId, shareId) {
 }
 
 
-
-// Get authorized item sharing relationships.
+// Permite consultar las relaciones de compartición a usuarios autorizados
 export async function getShares(userId, filters = {}) {
   const data = await getData();
 
-  // Validate the requesting user.
+  // Valida que el usuario exista
   const userExists = data.users.some(
     (user) => user.id === userId
   );
@@ -119,10 +122,12 @@ export async function getShares(userId, filters = {}) {
     throw new Error("USER_NOT_FOUND");
   }
 
+  // destructuring
   const { itemId, groupId } = filters;
 
-  // Filter sharing relationships by the requested resources.
+  // Filtra las relaciones
   return data.itemShares.filter((share) => {
+
     if (itemId && share.itemId !== itemId) {
       return false;
     }
@@ -131,6 +136,7 @@ export async function getShares(userId, filters = {}) {
       return false;
     }
 
+    // Obtiene artículo y grupo
     const item = data.items.find(
       (item) => item.id === share.itemId
     );
@@ -143,13 +149,13 @@ export async function getShares(userId, filters = {}) {
       return false;
     }
 
-    // Check whether the user owns the shared item.
+    // Verifica si el usuario es propietario del artículo
     const isItemOwner = item.ownerId === userId;
 
-    // Check whether the user owns the receiving group.
+    // Comprueba si es propietario del grupo receptor
     const isGroupOwner = group.ownerId === userId;
 
-    // Check whether the user belongs to the receiving group.
+    // Comprueba si pertenece al grupo receptor
     const isGroupMember = data.groupMembers.some(
       (member) =>
         member.groupId === share.groupId &&
@@ -161,12 +167,10 @@ export async function getShares(userId, filters = {}) {
 }
 
 
-
-
-// Create a new public link for an item.
+// Genera un enlace público para un item
 export async function createPublicLink(userId, itemId) {
   return updateData((data) => {
-    // Verify that the user exists.
+    // Verifica que usuario exista
     const userExists = data.users.some(
       (user) => user.id === userId
     );
@@ -175,7 +179,7 @@ export async function createPublicLink(userId, itemId) {
       throw new Error("USER_NOT_FOUND");
     }
 
-    // Verify that the item exists.
+    // Verifica que item exista
     const item = data.items.find(
       (item) => item.id === itemId
     );
@@ -184,14 +188,14 @@ export async function createPublicLink(userId, itemId) {
       throw new Error("ITEM_NOT_FOUND");
     }
 
-    // Only the item owner can create a public link.
+    // Verifica que user es propietario del item
     if (item.ownerId !== userId) {
       throw new Error("ACCESS_DENIED");
     }
 
     const now = new Date().toISOString();
 
-    // Revoke any previously active public link.
+    // Revoca enlaces anteriores
     for (const link of data.publicLinks) {
       if (
         link.itemId === itemId &&
@@ -202,18 +206,19 @@ export async function createPublicLink(userId, itemId) {
       }
     }
 
-    // Generate a unique and unpredictable token.
+    // Genera un token aleatorio
     let token;
 
     do {
       token = randomBytes(32).toString("hex");
     } while (
+      // Verifique el token generado no exista antes
       data.publicLinks.some(
         (link) => link.token === token
       )
     );
 
-    // Create the new public link.
+    // Genra el enlace público
     const publicLink = {
       id: randomUUID(),
       itemId,
@@ -230,13 +235,10 @@ export async function createPublicLink(userId, itemId) {
 }
 
 
-
-
-
-// Revoke a public link by its ID.
+// Permite revocar un enlace público existente
 export async function revokePublicLink(userId, linkId) {
   return updateData((data) => {
-    // Verify that the user exists.
+    // Verifica que el usuario existe
     const userExists = data.users.some(
       (user) => user.id === userId
     );
@@ -245,7 +247,7 @@ export async function revokePublicLink(userId, linkId) {
       throw new Error("USER_NOT_FOUND");
     }
 
-    // Find the public link.
+    // Busca el enlace publico
     const publicLink = data.publicLinks.find(
       (link) => link.id === linkId
     );
@@ -254,7 +256,7 @@ export async function revokePublicLink(userId, linkId) {
       throw new Error("PUBLIC_LINK_NOT_FOUND");
     }
 
-    // Find the associated item.
+    // Busca el item asociado
     const item = data.items.find(
       (item) => item.id === publicLink.itemId
     );
@@ -263,17 +265,17 @@ export async function revokePublicLink(userId, linkId) {
       throw new Error("ITEM_NOT_FOUND");
     }
 
-    // Only the item owner can revoke the public link.
+    // Propiedad del item
     if (item.ownerId !== userId) {
       throw new Error("ACCESS_DENIED");
     }
 
-    // Prevent revoking an already inactive link.
+    // Verifica estado del enlace
     if (publicLink.status !== "active") {
       throw new Error("PUBLIC_LINK_NOT_ACTIVE");
     }
 
-    // Revoke the public link.
+    // Revoca el enlace publico
     publicLink.status = "revoked";
     publicLink.revokedAt = new Date().toISOString();
 
@@ -282,11 +284,9 @@ export async function revokePublicLink(userId, linkId) {
 }
 
 
-
-
-
-
+// Permite el acceso de una persona que recibe un enlace público
 export async function getPublicItemByToken(token) {
+  // Valida el token
   if (typeof token !== "string" || !token.trim()) {
     throw new Error("INVALID_PUBLIC_TOKEN");
   }
@@ -294,8 +294,7 @@ export async function getPublicItemByToken(token) {
 
   const data = await getData();
 
-  // Find an active public link matching the token.
-  // Share an item with a group
+  // Verifica que token existe y esta activo
   const publicLink = data.publicLinks.find(
     (link) =>
       link.token === normalizedToken &&
@@ -306,7 +305,7 @@ export async function getPublicItemByToken(token) {
     throw new Error("PUBLIC_LINK_NOT_FOUND");
   }
 
-  // Find the associated item.
+  // Recupera el item asociado
   const item = data.items.find(
     (item) => item.id === publicLink.itemId
   );
@@ -315,7 +314,7 @@ export async function getPublicItemByToken(token) {
     throw new Error("ITEM_NOT_FOUND");
   }
 
-  // Return only the fields authorized for public access.
+  // Retorna solo los datos autorizados
   return {
     id: item.id,
     name: item.name,
@@ -330,11 +329,11 @@ export async function getPublicItemByToken(token) {
 }
 
 
-// Get the active public link for an item.
+// Permite al propietario consultar el enlace público activo de uno de sus artículos
 export async function getActivePublicLink(userId, itemId) {
   const data = await getData();
 
-  // Verify that the user exists.
+  // Verifica existencia del usuario
   const userExists = data.users.some(
     (user) => user.id === userId
   );
@@ -343,7 +342,7 @@ export async function getActivePublicLink(userId, itemId) {
     throw new Error("USER_NOT_FOUND");
   }
 
-  // Verify that the item exists.
+  // Verifica que item existe
   const item = data.items.find(
     (item) => item.id === itemId
   );
@@ -352,12 +351,12 @@ export async function getActivePublicLink(userId, itemId) {
     throw new Error("ITEM_NOT_FOUND");
   }
 
-  // Only the item owner can retrieve the public link.
+  // Verifica propiedad del usuario
   if (item.ownerId !== userId) {
     throw new Error("ACCESS_DENIED");
   }
 
-  // Find the active public link.
+  // Busca el enlace activo
   const publicLink = data.publicLinks.find(
     (link) =>
       link.itemId === itemId &&

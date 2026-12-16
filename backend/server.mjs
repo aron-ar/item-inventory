@@ -1,7 +1,9 @@
 // Crea un servidor HTTP
 import { createServer } from "node:http";
 import { initializeData, getData } from "./data/dataManager.js";
+
 import { createItem, getItems, getItemById, updateItem, deleteItem } from "./services/itemService.js";
+
 import {
   getGroups,
   getGroupById,
@@ -26,11 +28,12 @@ import { addNote, getNotes } from "./services/noteService.js";
 
 const PORT = 3000;
 
-// Inicialice los datos persistentes antes de iniciar el servidor.
+// Server espera a que termine la inicialización de los datos
 await initializeData();
 
-// Send a JSON response.
+// Centraliza la forma en que el servidor devuelve respuestas al frontend: construir respuestas HTTP
 function sendJson(res, statusCode, data) {
+  // Establece el código de estado y las cabeceras HTTP
   res.writeHead(statusCode, {
     "Content-Type": "application/json; charset=utf-8"
   });
@@ -41,6 +44,7 @@ function sendJson(res, statusCode, data) {
 
 // La función recibe el error generado por otra parte del backend
 function sendError(res, error) {
+  // Catalogo de errores
   const errorMap = {
     USER_ID_REQUIRED: {
       statusCode: 400,
@@ -159,6 +163,7 @@ function sendError(res, error) {
   const errorCode = error.message;
   const mappedError = errorMap[errorCode];
 
+  // Error no registrado
   if (!mappedError) {
     sendJson(res, 500, {
       success: false,
@@ -170,6 +175,7 @@ function sendError(res, error) {
     return;
   }
 
+  // Devuelve el código HTTP correspondiente y un objeto JSON
   sendJson(res, mappedError.statusCode, {
     success: false,
     error: {
@@ -180,6 +186,7 @@ function sendError(res, error) {
 }
 
 
+// Gestionar errores de las solicitudes
 async function handleRequest(req, res, callback) {
   try {
     await callback();
@@ -189,26 +196,29 @@ async function handleRequest(req, res, callback) {
 }
 
 
+// Identifica al usuario de la solicitud
 function getUserId(req) {
   // Obtiene el valor del encabezado HTTP
   const userId = req.headers["x-user-id"];
 
+  // Verifica valor y que no tenga espacios
   if (
-    // Comprueba que sea una cadena
     typeof userId !== "string" ||
-    // Comprueba que no esté vacío o compuesto únicamente por espacios
     userId.trim() === ""
   ) {
     throw new Error("USER_ID_REQUIRED");
   }
-  // Devuelve el identificador sin espacios al principio ni al final
+  // Devuelve el identificador
   return userId.trim();
 }
 
+
+// Leer el cuerpo de una solicitud
 function readRequestBody(req) {
   return new Promise((resolve, reject) => {
     let body = "";
 
+    // Recibe fragmentos de la solicitud
     req.on("data", (chunk) => {
       body += chunk;
     });
@@ -219,6 +229,7 @@ function readRequestBody(req) {
         return;
       }
 
+      // Interpreta contenido como JSON y convierte a objeto JS
       try {
         const parsedBody = JSON.parse(body);
         resolve(parsedBody);
@@ -227,19 +238,21 @@ function readRequestBody(req) {
       }
     });
 
+    // Captura errores
     req.on("error", (error) => {
       reject(error);
     });
   });
 }
 
-// Create the HTTP server
+
+// Creación del servidor y estructura del enrutamiento
 const server = createServer((req, res) => {
 
-  // Handle all requests and errors centrally.
+  // Gestiona todas las solicitudes y errores de forma centralizada
   handleRequest(req, res, async () => {
 
-    // Create a new item.
+    // Crea un nuevo item.
     if (req.method === "POST" && req.url === "/api/items") {
       const userId = getUserId(req);
       const body = await readRequestBody(req);
@@ -254,12 +267,13 @@ const server = createServer((req, res) => {
       return;
     }
 
-    // Get authorized item sharing relationships.
+    // Obtiene las relaciones de compartición
     if (
       req.method === "GET" &&
       req.url.startsWith("/api/shares")
     ) {
       const userId = getUserId(req);
+      // Onjto URL que puede interpretar los diferentes componentes de la dirección
       const url = new URL(req.url, "http://localhost");
 
       const itemId = url.searchParams.get("itemId");
@@ -278,7 +292,7 @@ const server = createServer((req, res) => {
       return;
     }
 
-    // Update an existing item.
+    // Actualizar un item
     if (req.method === "PUT" && req.url.startsWith("/api/items/")) {
       const userId = getUserId(req);
       const itemId = req.url.split("/")[3];
@@ -294,9 +308,10 @@ const server = createServer((req, res) => {
       return;
     }
 
-    // Delete an existing item.
+    // Eliminar un item
     if (
       req.method === "DELETE" &&
+      // Verifica esta estructura: /api/items/identificador
       req.url.match(/^\/api\/items\/[^/]+$/)
     ) {
       const userId = getUserId(req);
@@ -312,8 +327,7 @@ const server = createServer((req, res) => {
       return;
     }
 
-
-    // Get all items owned by the current user.
+    // Obtener los items propios
     if (req.method === "GET" && req.url === "/api/items") {
       const userId = getUserId(req);
       const items = await getItems(userId);
@@ -327,7 +341,7 @@ const server = createServer((req, res) => {
     }
 
 
-    // Add a note to an item.
+    // Agregar una nota
     if (
       req.method === "POST" &&
       req.url === "/api/notes"
@@ -344,7 +358,7 @@ const server = createServer((req, res) => {
       return;
     }
 
-    // Get the chronological note history of an item.
+    // Obtiene el historial de notas
     if (
       req.method === "GET" &&
       req.url.startsWith("/api/notes?")
@@ -362,9 +376,7 @@ const server = createServer((req, res) => {
       return;
     }
 
-
-
-    // Get a specific item by its ID.
+    // Obtener un item
     if (req.method === "GET" && req.url.startsWith("/api/items/")) {
       const userId = getUserId(req);
       const itemId = req.url.split("/")[3];
@@ -379,8 +391,7 @@ const server = createServer((req, res) => {
       return;
     }
 
-
-    // Get all groups related to the current user.
+    // Consultar todos los grupos relacionados con un usuario
     if (req.method === "GET" && req.url === "/api/groups") {
       const userId = getUserId(req);
       const groups = await getGroups(userId);
@@ -393,7 +404,7 @@ const server = createServer((req, res) => {
       return;
     }
 
-    // Get a specific group by its ID.
+    // Obtener un grupo
     if (
       req.method === "GET" &&
       req.url.match(/^\/api\/groups\/[^/]+$/)
@@ -411,7 +422,7 @@ const server = createServer((req, res) => {
       return;
     }
 
-    // Update an existing group.
+    // Actualizar un grupo
     if (
       req.method === "PUT" &&
       req.url.match(/^\/api\/groups\/[^/]+$/)
@@ -430,21 +441,7 @@ const server = createServer((req, res) => {
       return;
     }
 
-
-    // Get invitations related to the current user.
-    if (req.method === "GET" && req.url === "/api/invitations") {
-      const userId = getUserId(req);
-      const invitations = await getInvitations(userId);
-
-      sendJson(res, 200, {
-        success: true,
-        data: invitations
-      });
-
-      return;
-    }
-
-    // Create a new group.
+    // Crear un grupo
     if (req.method === "POST" && req.url === "/api/groups") {
       const userId = getUserId(req);
       const body = await readRequestBody(req);
@@ -459,8 +456,20 @@ const server = createServer((req, res) => {
       return;
     }
 
+    // Obtener invitaciones relacionadas a un usuario
+    if (req.method === "GET" && req.url === "/api/invitations") {
+      const userId = getUserId(req);
+      const invitations = await getInvitations(userId);
 
-    // Create a group invitation.
+      sendJson(res, 200, {
+        success: true,
+        data: invitations
+      });
+
+      return;
+    }
+
+    // Crear una invitación
     if (req.method === "POST" && req.url.startsWith("/api/groups/") && req.url.endsWith("/invitations")) {
       const userId = getUserId(req);
       const groupId = req.url.split("/")[3];
@@ -479,7 +488,7 @@ const server = createServer((req, res) => {
       return;
     }
 
-    // Accept a group invitation.
+    // Aceptar una invitación
     if (
       req.method === "POST" &&
       req.url.startsWith("/api/invitations/") &&
@@ -499,7 +508,7 @@ const server = createServer((req, res) => {
     }
 
 
-    // Reject a group invitation.
+    // Rechazar una invitación
     if (
       req.method === "POST" &&
       req.url.startsWith("/api/invitations/") &&
@@ -518,7 +527,7 @@ const server = createServer((req, res) => {
       return;
     }
 
-    // Remove a group member or leave a group.
+    // Eliminar un miembro o abandonar un grupo
     if (
       req.method === "DELETE" &&
       req.url.startsWith("/api/groups/") &&
@@ -544,7 +553,7 @@ const server = createServer((req, res) => {
       return;
     }
 
-    // Share an item with a group.
+    // Compartir item con un artículo
     if (
       req.method === "POST" &&
       req.url === "/api/shares"
@@ -566,8 +575,7 @@ const server = createServer((req, res) => {
       return;
     }
 
-
-    // Remove an item sharing relationship.
+    // Elimina una relacion de compartición
     if (
       req.method === "DELETE" &&
       req.url.match(/^\/api\/shares\/[^/]+$/)
@@ -589,8 +597,7 @@ const server = createServer((req, res) => {
       return;
     }
 
-
-    // Get the active public link for an item.
+    // Obtener link activo de un link publico
     if (
       req.method === "GET" &&
       req.url.startsWith("/api/public-links?")
@@ -613,8 +620,7 @@ const server = createServer((req, res) => {
       return;
     }
 
-
-    // Create a public link for an item.
+    // Crear un link publico
     if (
       req.method === "POST" &&
       req.url === "/api/public-links"
@@ -635,7 +641,7 @@ const server = createServer((req, res) => {
       return;
     }
 
-    // Revoke a public link by its ID.
+    // Revocar un link publico
     if (
       req.method === "DELETE" &&
       req.url.match(/^\/api\/public-links\/[^/]+$/)
@@ -657,7 +663,7 @@ const server = createServer((req, res) => {
       return;
     }
 
-    // Get an item through a public link.
+    // Obtener item por un link publico
     if (
       req.method === "GET" &&
       req.url.match(/^\/api\/public-links\/[^/]+$/)
@@ -675,7 +681,7 @@ const server = createServer((req, res) => {
       return;
     }
 
-    // Get all predefined categories.
+    // Obtener categorías predefinidas
     if (req.method === "GET" && req.url === "/api/categories") {
       const data = await getData();
 
@@ -687,7 +693,7 @@ const server = createServer((req, res) => {
       return;
     }
 
-    // Get all predefined demo users.
+    // Obtener usuarios demo
     if (req.method === "GET" && req.url === "/api/users") {
       const data = await getData();
 
@@ -699,8 +705,7 @@ const server = createServer((req, res) => {
       return;
     }
 
-
-    // No matching endpoint was found.
+    // Endpoint no enconotrados
     sendJson(res, 404, {
       success: false,
       error: {
@@ -713,6 +718,7 @@ const server = createServer((req, res) => {
 
 });
 
+// Iniciar el servidor HTTP
 server.listen(PORT, () => {
   console.log(`Backend running at http://localhost:${PORT}`);
 });
