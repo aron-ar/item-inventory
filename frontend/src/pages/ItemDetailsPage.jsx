@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useUser } from '../context/UserContext'
@@ -15,7 +14,9 @@ import {
 import { getNotes, addNote } from '../services/noteService'
 import './ItemDetailsPage.css'
 
+// Identifica item y usuario actual
 function ItemDetailsPage() {
+  // Obtiene los parámetros dinámicos de la URL
   const { id } = useParams()
   const navigate = useNavigate()
   const { currentUser } = useUser()
@@ -23,14 +24,14 @@ function ItemDetailsPage() {
   const [item, setItem] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-
+  // Se ejecuta una eliminación
   const [deleting, setDeleting] = useState(false)
 
   const [groups, setGroups] = useState([])
   const [shares, setShares] = useState([])
   const [loadingSharing, setLoadingSharing] = useState(false)
-
   const [selectedGroupId, setSelectedGroupId] = useState('')
+  // Compartiendo un item
   const [sharing, setSharing] = useState(false)
   const [removingShareId, setRemovingShareId] = useState('')
   const [sharingMessage, setSharingMessage] = useState('')
@@ -44,6 +45,7 @@ function ItemDetailsPage() {
   const [publicLinkMessage, setPublicLinkMessage] = useState('')
   const [publicLinkError, setPublicLinkError] = useState('')
 
+  // Notas de item
   const [notes, setNotes] = useState([])
   const [loadingNotes, setLoadingNotes] = useState(false)
   const [noteContent, setNoteContent] = useState('')
@@ -52,7 +54,9 @@ function ItemDetailsPage() {
   const [noteMessage, setNoteMessage] = useState('')
   const [noteError, setNoteError] = useState('')
 
+  // Carga de información
   useEffect(() => {
+    // Verifica usuario
     if (!currentUser) return
 
     async function loadItem() {
@@ -60,15 +64,16 @@ function ItemDetailsPage() {
       setError('')
       setLoadingNotes(true)
 
+      // Consultar item
       try {
         const data = await getItemById(currentUser.id, id)
         setItem(data)
 
-        // Load the item's note history for every authorized user.
+        // Historial de notas, cualquier usuario
         const notesData = await getNotes(currentUser.id, id)
         setNotes(notesData)
 
-        // Only the item owner can manage sharing and public links.
+        // Comprueba que el user es propietario
         if (data.ownerId === currentUser.id) {
           setLoadingSharing(true)
           setLoadingPublicLink(true)
@@ -96,7 +101,9 @@ function ItemDetailsPage() {
     loadItem()
   }, [currentUser, id])
 
+  // Compartir el objeto con un grupo
   async function handleShare() {
+    // Esta seleccionado un grupo
     if (!selectedGroupId) return
 
     setSharing(true)
@@ -125,6 +132,7 @@ function ItemDetailsPage() {
     }
   }
 
+  // Retirar acceso de item a un grupo
   async function handleRemoveShare(shareId) {
     const confirmed = window.confirm(
       'Are you sure you want to remove this sharing relationship?'
@@ -137,6 +145,7 @@ function ItemDetailsPage() {
     setSharingError('')
 
     try {
+      // Solicita eliminación
       await removeItemShare(currentUser.id, shareId)
 
       setShares((previousShares) =>
@@ -151,12 +160,14 @@ function ItemDetailsPage() {
     }
   }
 
+  // Administrar links publicos
   async function handleCreatePublicLink() {
     setCreatingPublicLink(true)
     setPublicLinkMessage('')
     setPublicLinkError('')
 
     try {
+      // Crea un enlace publico
       const result = await createPublicLink(currentUser.id, id)
 
       setPublicLink(result)
@@ -168,7 +179,9 @@ function ItemDetailsPage() {
     }
   }
 
+  // Revoca el link publico
   async function handleRevokePublicLink() {
+    // Existe link publico
     if (!publicLink) return
 
     const confirmed = window.confirm(
@@ -180,6 +193,7 @@ function ItemDetailsPage() {
     setRevokingPublicLink(true)
     setPublicLinkMessage('')
     setPublicLinkError('')
+
 
     try {
       await revokePublicLink(currentUser.id, publicLink.id)
@@ -193,12 +207,14 @@ function ItemDetailsPage() {
     }
   }
 
+  // Copiar el link publico
   async function handleCopyPublicLink() {
     if (!publicLink) return
-
+    // window.location.origin: obtiene el origen de la página actual
     const publicUrl = `${window.location.origin}/shared/${publicLink.token}`
 
     try {
+      // Copiar el texto al portapapeles
       await navigator.clipboard.writeText(publicUrl)
       setPublicLinkMessage('Public link copied to clipboard.')
       setPublicLinkError('')
@@ -207,6 +223,7 @@ function ItemDetailsPage() {
     }
   }
 
+  // Eliminar item
   async function handleDelete() {
     const confirmed = window.confirm(
       `Are you sure you want to delete "${item.name}"? This action cannot be undone.`
@@ -226,6 +243,7 @@ function ItemDetailsPage() {
     }
   }
 
+  // Enviar nota al backend
   async function handleAddNote(event) {
     event.preventDefault()
 
@@ -238,7 +256,7 @@ function ItemDetailsPage() {
         content: noteContent,
         rating: noteRating,
       })
-
+      // Actualiza historial
       const updatedNotes = await getNotes(currentUser.id, id)
       setNotes(updatedNotes)
 
@@ -272,9 +290,11 @@ function ItemDetailsPage() {
           <p>{item.description || 'No description provided.'}</p>
         </div>
         <div className="item-details-actions">
+          {/* Acciones del propietario */}
           {item.ownerId === currentUser.id && (
             <>
               <button
+                className="back-to-items-button"
                 type="button"
                 onClick={() => navigate(`/items/${id}/edit`)}
               >
@@ -282,6 +302,7 @@ function ItemDetailsPage() {
               </button>
 
               <button
+                className="back-to-items-button"
                 type="button"
                 onClick={handleDelete}
                 disabled={deleting}
@@ -358,8 +379,9 @@ function ItemDetailsPage() {
           </div>
         </div>
       </section>
+
       {item.ownerId === currentUser.id && (
-        <section className="sharing-section">
+        <section className="item-details-section">
           <h2>Sharing</h2>
 
           {sharingMessage && (
@@ -472,6 +494,7 @@ function ItemDetailsPage() {
                   )}
                 </div>
 
+                {/* Comprobar si todos los grupos ya tienen acceso */}
                 {groups.every((group) =>
                   shares.some((share) => share.groupId === group.id)
                 ) && groups.length > 0 && (
@@ -522,6 +545,7 @@ function ItemDetailsPage() {
           </div>
         </section>
       )}
+
       <section className="notes-section">
         <div className="notes-header">
           <h2>Notes & History</h2>
@@ -568,6 +592,7 @@ function ItemDetailsPage() {
             {submittingNote ? 'Adding...' : 'Add Note'}
           </button>
         </form>
+
         <div className="notes-history">
           <h3>Note History</h3>
 

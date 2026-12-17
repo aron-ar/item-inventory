@@ -1,6 +1,8 @@
 import { apiRequest } from '../api/apiClient'
 
+// Obtine los registros de compartición
 export function getShares(userId, filters = {}) {
+  // Permite construir y gestionar parámetros de consulta de una URL
   const params = new URLSearchParams()
 
   if (filters.itemId) {
@@ -19,6 +21,7 @@ export function getShares(userId, filters = {}) {
   })
 }
 
+// Crear una compartición con un grupo
 export function createItemShare(userId, itemId, groupId) {
   return apiRequest('/shares', {
     method: 'POST',
@@ -27,6 +30,7 @@ export function createItemShare(userId, itemId, groupId) {
   })
 }
 
+// Elimina la compartición existente
 export function removeItemShare(userId, shareId) {
   return apiRequest(`/shares/${shareId}`, {
     method: 'DELETE',
@@ -34,6 +38,7 @@ export function removeItemShare(userId, shareId) {
   })
 }
 
+// Crea un link publico
 export function createPublicLink(userId, itemId) {
   return apiRequest('/public-links', {
     method: 'POST',
@@ -42,10 +47,14 @@ export function createPublicLink(userId, itemId) {
   })
 }
 
+// Obtiene el link publico
 export function getPublicItem(token) {
+  //encodeURIComponent(): codifica el token para incorporarlo de forma segura a la URL
   return apiRequest(`/public-links/${encodeURIComponent(token)}`)
 }
 
+
+// Revocar un link publico
 export function revokePublicLink(userId, linkId) {
   return apiRequest(`/public-links/${linkId}`, {
     method: 'DELETE',
@@ -53,6 +62,7 @@ export function revokePublicLink(userId, linkId) {
   })
 }
 
+// Obtinene el link activo
 export function getActivePublicLink(userId, itemId) {
   return apiRequest(
     `/public-links?itemId=${encodeURIComponent(itemId)}`,

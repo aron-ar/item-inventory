@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useUser } from '../context/UserContext'
-import { getGroups, createGroup, getGroupById, getInvitations, createInvitation, acceptInvitation, rejectInvitation, removeGroupMember } from '../services/groupService'
+import { getGroups, createGroup, getInvitations, acceptInvitation, rejectInvitation } from '../services/groupService'
 import './GroupsPage.css'
 
+// Inicializar compomente y estados
 function GroupsPage() {
   const navigate = useNavigate()
   const {
@@ -12,21 +13,25 @@ function GroupsPage() {
     loading: userLoading,
     error: userError,
   } = useUser()
+  // Estados de grupos
   const [groups, setGroups] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
+  // Estados para creación de grupos
   const [showForm, setShowForm] = useState(false)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [creating, setCreating] = useState(false)
   const [successMessage, setSuccessMessage] = useState('')
 
+  // Estados para invitaciones
   const [invitations, setInvitations] = useState([])
   const [processingInvitation, setProcessingInvitation] = useState(null)
 
 
   useEffect(() => {
+    // Verifica usuario actual
     if (!currentUser) {
       setGroups([])
       setInvitations([])
@@ -34,6 +39,7 @@ function GroupsPage() {
       return
     }
 
+    // Carga de datos
     async function loadGroupsAndInvitations() {
       try {
         setLoading(true)
@@ -44,10 +50,9 @@ function GroupsPage() {
           getInvitations(currentUser.id),
         ])
 
-
         setGroups(groupsData)
 
-        // Keep only pending invitations received by the current user
+        // Invitaciones enviadas al usuario actual y pendientes
         const receivedInvitations = invitationsData.filter(
           (invitation) =>
             invitation.invitedUserId === currentUser.id &&
@@ -65,8 +70,7 @@ function GroupsPage() {
     loadGroupsAndInvitations()
   }, [currentUser])
 
-
-
+  // Responder una invitación
   async function handleInvitationResponse(invitationId, action) {
     try {
       setProcessingInvitation(invitationId)
@@ -79,7 +83,7 @@ function GroupsPage() {
         await rejectInvitation(currentUser.id, invitationId)
       }
 
-      // Refresh groups and invitations
+      // Actualiza datos
       const [groupsData, invitationsData] = await Promise.all([
         getGroups(currentUser.id),
         getInvitations(currentUser.id),
@@ -87,7 +91,7 @@ function GroupsPage() {
 
       setGroups(groupsData)
 
-      // Keep only pending invitations received by the current user
+      // Invitaciones enviadas al usuario actual y pendientes
       const receivedInvitations = invitationsData.filter(
         (invitation) =>
           invitation.invitedUserId === currentUser.id &&
@@ -108,15 +112,17 @@ function GroupsPage() {
     }
   }
 
-
+  // Crea un grupo
   async function handleCreateGroup(event) {
     event.preventDefault()
 
+    // Valida nombre de grupo
     if (!name.trim()) {
       setError('Group name is required.')
       return
     }
 
+    // Envía solicitud
     try {
       setCreating(true)
       setError(null)
@@ -151,8 +157,6 @@ function GroupsPage() {
     return <main className="page">Error: {userError}</main>
   }
 
-
-
   return (
     <main className="groups-page">
       <header className="groups-page-header">
@@ -175,53 +179,6 @@ function GroupsPage() {
 
       {error && (
         <p className="groups-error-message">Error: {error}</p>
-      )}
-
-      {invitations.length > 0 && (
-        <section className="invitations-section">
-          <div className="invitations-section-header">
-            <h2>Pending Invitations</h2>
-            <span>{invitations.length}</span>
-          </div>
-
-          <div className="invitations-list">
-            {invitations.map((invitation) => (
-              <article className="invitation-card" key={invitation.id}>
-                <div className="invitation-info">
-                  <h3>{invitation.groupName}</h3>
-                  <p>Invited by {invitation.invitedByDisplayName}</p>
-                  <span>
-                    Received {new Date(invitation.createdAt).toLocaleDateString()}
-                  </span>
-                </div>
-
-                <div className="invitation-actions">
-                  <button
-                    className="primary-button"
-                    onClick={() =>
-                      handleInvitationResponse(invitation.id, 'accept')
-                    }
-                    disabled={processingInvitation === invitation.id}
-                  >
-                    {processingInvitation === invitation.id
-                      ? 'Processing...'
-                      : 'Accept'}
-                  </button>
-
-                  <button
-                    className="secondary-button"
-                    onClick={() =>
-                      handleInvitationResponse(invitation.id, 'reject')
-                    }
-                    disabled={processingInvitation === invitation.id}
-                  >
-                    Reject
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
       )}
 
       {showForm && (
@@ -269,6 +226,54 @@ function GroupsPage() {
           </form>
         </section>
       )}
+      
+      {invitations.length > 0 && (
+        <section className="invitations-section">
+          <div className="group-invitations-section">
+            <h2>Pending Invitations</h2>
+            <span>{invitations.length}</span>
+
+            <div className="group-members-list">
+              {invitations.map((invitation) => (
+                <article className="group-member-card" key={invitation.id}>
+                  <div className="invitation-info">
+                    <h3>{invitation.groupName}</h3>
+                    <p>Invited by {invitation.invitedByDisplayName}</p>
+                    <span>
+                      Received {new Date(invitation.createdAt).toLocaleDateString()}
+                    </span>
+                  </div>
+
+                  <div className="invitation-actions">
+                    <button
+                      className="primary-button"
+                      onClick={() =>
+                        handleInvitationResponse(invitation.id, 'accept')
+                      }
+                      disabled={processingInvitation === invitation.id}
+                    >
+                      {processingInvitation === invitation.id
+                        ? 'Processing...'
+                        : 'Accept'}
+                    </button>
+
+                    <button
+                      className="secondary-button"
+                      onClick={() =>
+                        handleInvitationResponse(invitation.id, 'reject')
+                      }
+                      disabled={processingInvitation === invitation.id}
+                    >
+                      Reject
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+
+        </section>
+      )}
 
       {groups.length === 0 ? (
         <div className="groups-empty-state">
@@ -296,7 +301,7 @@ function GroupsPage() {
                   View Details →
                 </button>
 
-                {group.role === 'Owner' && (
+                {group.role === 'owner' && (
                   <button
                     className="primary-button"
                     onClick={() => navigate(`/groups/${group.id}/members`)}

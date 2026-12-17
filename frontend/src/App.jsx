@@ -1,4 +1,4 @@
-
+// Gestion de rutas
 import { Routes, Route } from 'react-router-dom'
 import './App.css'
 
@@ -31,6 +31,7 @@ function App() {
         <Route path="groups/:id" element={<GroupDetailsPage />} />
         <Route path="groups/:id/members" element={<GroupDetailsPage />} />
 
+        {/* Pagina no encontrada */}
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

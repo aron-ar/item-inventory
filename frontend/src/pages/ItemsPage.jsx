@@ -5,35 +5,46 @@ import { useUser } from '../context/UserContext'
 import { getItems } from '../services/itemService'
 import { getCategories } from '../services/categoryService'
 import './ItemsPage.css'
-
+//das
 function ItemsPage() {
   const { currentUser } = useUser()
 
+  // Items recibidos del backend  
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-  const [searchTerm, setSearchTerm] = useState('')
+  // Categorias disponibles
   const [categories, setCategories] = useState([])
+  // Texto de busqueda
+  const [searchTerm, setSearchTerm] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('')
   const [selectedCondition, setSelectedCondition] = useState('')
   const [selectedDecision, setSelectedDecision] = useState('')
+  // Criterio de ordenamiento inicial
   const [sortBy, setSortBy] = useState('name-asc')
 
+  // Filtrar items
   const filteredItems = items.filter((item) => {
+
+    // Filtrar por nombre
     const matchesSearch = item.name
       .toLowerCase()
       .includes(searchTerm.trim().toLowerCase())
 
+    //Filtrar por categoria
     const matchesCategory =
       !selectedCategory || item.categoryId === selectedCategory
 
+    // Filtrar por condición
     const matchesCondition =
       !selectedCondition || item.condition === selectedCondition
 
+    //Filtrar por estado de gestión
     const matchesDecision =
       !selectedDecision ||
       item.managementDecision === selectedDecision
 
+    // Combina todos los filtros
     return (
       matchesSearch &&
       matchesCategory &&
@@ -42,6 +53,7 @@ function ItemsPage() {
     )
   })
 
+  // Ordenar items
   const sortedItems = [...filteredItems].sort((a, b) => {
     switch (sortBy) {
       case 'name-asc':
@@ -67,7 +79,9 @@ function ItemsPage() {
     }
   })
 
+  // Carga de items y cateegorias desde backend
   useEffect(() => {
+    //Verifica user
     if (!currentUser?.id) {
       setItems([])
       setLoading(false)
@@ -159,6 +173,7 @@ function ItemsPage() {
                         (category) => category.parentId === parentCategory.id
                       )
                       .map((subcategory) => (
+                        // key: Permite reconocer qué elemento corresponde a cada registro
                         <option key={subcategory.id} value={subcategory.id}>
                           — {subcategory.name}
                         </option>

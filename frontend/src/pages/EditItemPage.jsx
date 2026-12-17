@@ -11,6 +11,7 @@ import './NewItemPage.css'
 
 function EditItemPage() {
     const navigate = useNavigate()
+    // Identifica el item
     const { id } = useParams()
     const { currentUser } = useUser()
 
@@ -37,10 +38,12 @@ function EditItemPage() {
     const [saving, setSaving] = useState(false)
     const [error, setError] = useState('')
 
+    // Obtiene el item y preparar el formulario
     useEffect(() => {
         async function loadItemData() {
             if (!currentUser) return
-
+            
+            // Obtiene información del item y categorias
             try {
                 const [item, categoryData] = await Promise.all([
                     getItemById(currentUser.id, id),
@@ -66,6 +69,7 @@ function EditItemPage() {
                 setSelectedCategory(item.categoryId ?? '')
                 setExpectedUpdatedAt(item.updatedAt)
 
+                // Identificar categoria principal
                 const category = categoryData.find(
                     (category) => category.id === item.categoryId
                 )
@@ -91,7 +95,7 @@ function EditItemPage() {
         (category) => category.parentId === selectedParentCategory
     )
 
-
+    // Guardar las modificaciones
     async function handleSubmit(e) {
         e.preventDefault()
 

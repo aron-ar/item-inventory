@@ -1,7 +1,7 @@
 
 import { apiRequest } from '../api/apiClient'
 
-// Get the chronological notes of an item.
+// Obtiene las notas del objeto
 export function getNotes(userId, itemId) {
   return apiRequest(
     `/notes?itemId=${encodeURIComponent(itemId)}`,
@@ -13,7 +13,7 @@ export function getNotes(userId, itemId) {
   )
 }
 
-// Add a new note to an item.
+// Agregar una nota
 export function addNote(userId, itemId, noteData) {
   return apiRequest('/notes', {
     method: 'POST',

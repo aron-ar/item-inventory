@@ -6,14 +6,18 @@ import { getCategories } from '../services/categoryService'
 import { createItem } from '../services/itemService'
 import './NewItemPage.css'
 
+
 function NewItemPage() {
+  // Ayuda a cambiar la ruta actual
   const navigate = useNavigate()
+  // Obtiene el usuario actual
   const { currentUser } = useUser()
 
   const [categories, setCategories] = useState([])
   const [selectedParentCategory, setSelectedParentCategory] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('')
 
+  // Contiene un objeto con todos los datos del formulario
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -52,20 +56,23 @@ function NewItemPage() {
     (category) => category.parentId === selectedParentCategory
   )
 
-
+  // Procesamiento del formulario
   async function handleSubmit(e) {
     e.preventDefault()
 
+    // Validar usuario
     if (!currentUser) {
       setError('No active user selected.')
       return
     }
 
+    // Necesita seleccionar una categoria
     if (!selectedCategory) {
       setError('Please select a category.')
       return
     }
 
+    // Numero es un entero
     if (
       !Number.isInteger(Number(formData.quantity)) ||
       Number(formData.quantity) < 1
@@ -74,6 +81,7 @@ function NewItemPage() {
       return
     }
 
+    // Precio no puede ser negativo
     if (
       formData.purchasePrice !== '' &&
       (
@@ -85,6 +93,7 @@ function NewItemPage() {
       return
     }
 
+    // Valor de precio necesita una moneda
     if (
       formData.purchasePrice !== '' &&
       formData.purchaseCurrency === ''
@@ -96,6 +105,7 @@ function NewItemPage() {
     setLoading(true)
     setError('')
 
+    // Construccion del objeto
     try {
       const itemData = {
         ...formData,
@@ -122,8 +132,6 @@ function NewItemPage() {
     }
   }
 
-
-
   return (
     <main className="page">
       <div className="page-header">
@@ -133,6 +141,7 @@ function NewItemPage() {
 
       {error && <p className="form-error">{error}</p>}
 
+      {/* onSubumit=Se envia el formulario ejecuta la función */}
       <form className="item-form" onSubmit={handleSubmit}>
         <div className="form-grid">
           <div className="form-field">
@@ -351,6 +360,7 @@ function NewItemPage() {
             </select>
           </div>
         </div>
+        
         <div className="form-actions">
           <button
             type="button"

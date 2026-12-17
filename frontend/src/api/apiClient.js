@@ -1,6 +1,7 @@
 const API_BASE_URL = '/api'
 
 export async function apiRequest(endpoint, options = {}) {
+  // fetch: permite realizar solicitudes HTTP
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     ...options,
     headers: {
@@ -9,6 +10,7 @@ export async function apiRequest(endpoint, options = {}) {
     },
   })
 
+  // Objeto JavaScript con esa estructura
   const responseData = await response.json().catch(() => null)
 
   if (!response.ok) {
@@ -18,6 +20,7 @@ export async function apiRequest(endpoint, options = {}) {
       'An unexpected API error occurred.'
     )
 
+    // code: Obtiene el código error desde el backend
     error.status = response.status
     error.code = responseData?.error?.code || responseData?.code
 

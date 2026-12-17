@@ -5,7 +5,9 @@ import { getItems } from '../services/itemService'
 import { getGroups } from '../services/groupService'
 import './DashboardPage.css'
 
+// Obtener usuario seleccionado y definir estados
 function DashboardPage() {
+  // destructuring
   const { currentUser, loading: userLoading, error: userError } = useUser()
 
   const [itemCount, setItemCount] = useState(0)
@@ -13,13 +15,16 @@ function DashboardPage() {
   const [loadingData, setLoadingData] = useState(true)
   const [dashboardError, setDashboardError] = useState(null)
 
+  // Obtener items y grupos del usuario
   useEffect(() => {
+    // Verifica usuario
     if (!currentUser?.id) return
 
     let isActive = true
 
     async function loadDashboardData() {
       try {
+        // Indica que comenzó la carga
         setLoadingData(true)
         setDashboardError(null)
 
@@ -28,6 +33,7 @@ function DashboardPage() {
           getGroups(currentUser.id),
         ])
 
+        // Calculo de indicadores
         if (isActive) {
           setItemCount(items.length)
           setGroupCount(
@@ -75,6 +81,7 @@ function DashboardPage() {
   return (
     <div className="dashboard-page">
       <header className="dashboard-header">
+        {/* Revisar  tittle */}
         <h1 className="dashboard-title">Dashboard</h1>
         <p className="dashboard-description">
           Overview of your personal inventory and groups.
@@ -85,9 +92,6 @@ function DashboardPage() {
         <article className="dashboard-metric-card">
           <div className="dashboard-metric-top">
             <span className="dashboard-metric-label">My Items</span>
-            <div className="dashboard-metric-icon">
-              <span className="icon-package" aria-hidden="true">▣</span>
-            </div>
           </div>
 
           <span className="dashboard-metric-value">{itemCount}</span>
@@ -99,9 +103,6 @@ function DashboardPage() {
         <article className="dashboard-metric-card">
           <div className="dashboard-metric-top">
             <span className="dashboard-metric-label">My Groups</span>
-            <div className="dashboard-metric-icon">
-              <span className="icon-groups" aria-hidden="true">♧</span>
-            </div>
           </div>
 
           <span className="dashboard-metric-value">{groupCount}</span>

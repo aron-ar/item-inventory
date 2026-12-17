@@ -13,16 +13,21 @@ import { getItemById } from '../services/itemService'
 import { getShares } from '../services/sharingService'
 import './GroupDetailsPage.css'
 
+// Inicializar componente y estados
 function GroupDetailsPage() {
+  // Obtiene parametros dinamicos
   const { id } = useParams()
+  // Comprueba si la ruta termina con /members
   const isMembersPage = window.location.pathname.endsWith('/members')
   const navigate = useNavigate()
   const { currentUser, users } = useUser()
 
+  // Información del grupo
   const [group, setGroup] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
+  // Información de invitaciones
   const [pendingInvitations, setPendingInvitations] = useState([])
   const [selectedUserId, setSelectedUserId] = useState('')
   const [sendingInvitation, setSendingInvitation] = useState(false)
@@ -31,13 +36,16 @@ function GroupDetailsPage() {
   const [removingMemberId, setRemovingMemberId] = useState(null)
   const [leavingGroup, setLeavingGroup] = useState(false)
 
+  // Edición de grupo
   const [isEditing, setIsEditing] = useState(false)
   const [editName, setEditName] = useState('')
   const [editDescription, setEditDescription] = useState('')
   const [savingChanges, setSavingChanges] = useState(false)
 
+  // Items compartidos
   const [sharedItems, setSharedItems] = useState([])
 
+  // Carga información del grupo
   useEffect(() => {
     if (!currentUser) return
 
@@ -62,6 +70,7 @@ function GroupDetailsPage() {
 
         setPendingInvitations(groupPendingInvitations)
 
+        // Obtiene información de objetos compartidos
         const sharedItemsData = await Promise.all(
           sharesData.map((share) =>
             getItemById(currentUser.id, share.itemId)
@@ -80,6 +89,7 @@ function GroupDetailsPage() {
     loadGroup()
   }, [currentUser, id])
 
+  // Enviar una invitación
   async function handleSendInvitation(event) {
     event.preventDefault()
 
@@ -113,6 +123,7 @@ function GroupDetailsPage() {
     }
   }
 
+  // Elimina un miembro del grupo
   async function handleRemoveMember(member) {
     const confirmed = window.confirm(
       `Are you sure you want to remove ${member.displayName} from this group?`
@@ -138,12 +149,14 @@ function GroupDetailsPage() {
     }
   }
 
+  // Edición del grupo
   function handleStartEditing() {
     setEditName(group.name)
     setEditDescription(group.description || '')
     setIsEditing(true)
   }
 
+  // Guarda cambios en el grupo
   async function handleSaveChanges() {
     if (!editName.trim()) {
       setError('Group name is required.')
@@ -170,6 +183,7 @@ function GroupDetailsPage() {
     }
   }
 
+  //  Abandonar el grupo
   async function handleLeaveGroup() {
     const confirmed = window.confirm(
       `Are you sure you want to leave "${group.name}"?`
@@ -211,12 +225,15 @@ function GroupDetailsPage() {
     return <Navigate to={`/groups/${id}`} replace />
   }
 
+  // Identidentifica miembros del grupo activos
   const memberIds = group.members?.map((member) => member.userId) || []
-
+  
+  // Identidentifica users con inivtaciones pendiendtes
   const pendingUserIds = pendingInvitations.map(
     (invitation) => invitation.invitedUserId
   )
 
+  // Users que pueden recibir una invitación
   const availableUsers = users.filter(
     (user) =>
       user.id !== currentUser.id &&
@@ -232,6 +249,15 @@ function GroupDetailsPage() {
       >
         ← Back to My Groups
       </button>
+
+      {successMessage && (
+        <p className="groups-success-message">{successMessage}</p>
+      )}
+
+      {error && (
+        <p className="groups-error-message">Error: {error}</p>
+      )}
+
 
       {isEditing ? (
         <div className="group-edit-form">
@@ -289,7 +315,7 @@ function GroupDetailsPage() {
                 {role}
               </span>
               {isOwner && !isMembersPage && !isEditing && (
-                <button onClick={handleStartEditing}>
+                <button className='back-button' onClick={handleStartEditing}>
                   Edit Group
                 </button>
               )}
@@ -297,7 +323,6 @@ function GroupDetailsPage() {
           }
         </>
       )}
-
 
       <section className="group-info-card">
         <div className="group-info-item">
@@ -351,14 +376,7 @@ function GroupDetailsPage() {
         )}
       </section>
 
-      {successMessage && (
-        <p className="groups-success-message">{successMessage}</p>
-      )}
-
-      {error && (
-        <p className="groups-error-message">Error: {error}</p>
-      )}
-
+      
       {isMembersPage && isOwner && (
         <section className="group-invitations-section">
           <h2>Invite a user</h2>

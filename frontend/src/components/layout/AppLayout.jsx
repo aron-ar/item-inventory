@@ -1,14 +1,17 @@
+// Permite crear enlaces de navegación entre las páginas - indica dónde debe mostrarse el componente correspondiente a la ruta hija
 import { NavLink, Outlet } from 'react-router-dom'
 import { useUser } from '../../context/UserContext'
 
 function AppLayout() {
+  // destructuring
   const { users, currentUser, setCurrentUser, loading } = useUser()
 
+  // Ejecuta cuando el usuario cambia la selección del menú desplegable
   function handleUserChange(event) {
     const selectedUser = users.find(
       (user) => user.id === event.target.value
     )
-
+    // Actualiza el estado compartido por el contexto
     setCurrentUser(selectedUser || null)
   }
 
@@ -47,6 +50,7 @@ function AppLayout() {
         </div>
       </header>
 
+      {/* Espacio donde React Router inserta el componente de la ruta hija activa */}
       <main className="app-content">
         <Outlet />
       </main>

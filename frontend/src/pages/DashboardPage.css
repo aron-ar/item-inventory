@@ -69,20 +69,6 @@
   font-weight: 600;
 }
 
-.dashboard-metric-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  width: 40px;
-  height: 40px;
-
-  color: var(--color-primary);
-  background-color: var(--color-primary-light);
-  border-radius: var(--radius-md);
-  font-size: 21px;
-}
-
 .dashboard-metric-value {
   color: var(--color-text);
   font-size: 36px;

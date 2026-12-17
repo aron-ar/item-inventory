@@ -1,9 +1,9 @@
-
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { getPublicItem } from '../services/sharingService'
 
 function PublicItemPage() {
+    // Identifica el token publico
     const { token } = useParams()
 
     const [item, setItem] = useState(null)
