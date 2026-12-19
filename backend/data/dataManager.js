@@ -304,7 +304,6 @@ export function updateData(updateFunction) {
 
     const result = await updateFunction(updatedData);
 
-    validateData(updatedData);
     await saveDataFile(updatedData);
 
     return result;

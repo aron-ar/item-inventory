@@ -38,7 +38,7 @@
 }
 
 .primary-button:hover {
-  background-color: #1d4ed8;
+  background-color: #09554f;
 }
 
 .items-toolbar {
@@ -87,7 +87,7 @@
 
 .item-card:hover {
   transform: translateY(-2px);
-  border-color: #cbd5e1;
+  border-color: #b7cec0;
   box-shadow: var(--shadow-md);
 }
 
@@ -186,7 +186,7 @@
   min-height: 260px;
   padding: 40px 24px;
   background-color: var(--color-surface);
-  border: 1px dashed #cbd5e1;
+  border: 1px dashed #b7cec0;
   border-radius: var(--radius-lg);
   text-align: center;
 }
@@ -244,7 +244,7 @@
 
 .items-search input:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+  box-shadow: 0 0 0 3px rgba(18, 111, 104, 0.12);
 }
 
 /* Filters */

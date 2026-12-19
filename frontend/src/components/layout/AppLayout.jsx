@@ -1,10 +1,12 @@
 // Permite crear enlaces de navegación entre las páginas - indica dónde debe mostrarse el componente correspondiente a la ruta hija
-import { NavLink, Outlet } from 'react-router-dom'
-import { useUser } from '../../context/UserContext'
+import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useUser } from '../../context/userContext.js'
+import LandingIcon from '../landing/LandingIcon'
 
 function AppLayout() {
   // destructuring
   const { users, currentUser, setCurrentUser, loading } = useUser()
+  const navigate = useNavigate()
 
   // Ejecuta cuando el usuario cambia la selección del menú desplegable
   function handleUserChange(event) {
@@ -20,15 +22,18 @@ function AppLayout() {
       <header className="app-header">
         <div className="app-header-inner">
           <div className="app-brand">
-            <span className="app-brand-name">
-              Personal Item Inventory
+            <span className="app-brand-icon"><LandingIcon name="box" size={23} /></span>
+            <span className="app-brand-copy">
+              <span className="app-brand-name">Personal Item Inventory</span>
+              <span className="app-brand-caption">Your workspace</span>
             </span>
           </div>
 
-          <nav className="main-navigation">
-            <NavLink to="/" end>Dashboard</NavLink>
-            <NavLink to="/items">My Items</NavLink>
-            <NavLink to="/groups">Groups</NavLink>
+          <nav className="main-navigation" aria-label="Workspace navigation">
+            <NavLink to="/dashboard"><LandingIcon name="grid" size={18} /> Dashboard</NavLink>
+            <NavLink to="/items"><LandingIcon name="box" size={18} /> My Items</NavLink>
+            <NavLink to="/groups"><LandingIcon name="users" size={18} /> Groups</NavLink>
+            <NavLink to="/profile"><LandingIcon name="user" size={18} /> Profile</NavLink>
           </nav>
 
           <div className="user-selector">
@@ -46,6 +51,10 @@ function AppLayout() {
                 </option>
               ))}
             </select>
+            <button type="button" className="logout-button" onClick={() => {
+              setCurrentUser(null)
+              navigate('/', { replace: true })
+            }}><LandingIcon name="logout" size={17} /> <span>Log out</span></button>
           </div>
         </div>
       </header>

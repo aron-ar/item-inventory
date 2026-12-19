@@ -1,9 +1,11 @@
 
 import { useEffect, useState } from 'react'
-import { useUser } from '../context/UserContext'
+import { useUser } from '../context/userContext.js'
 import { getItems } from '../services/itemService'
 import { getGroups } from '../services/groupService'
-import './DashboardPage.css'
+import { Link } from 'react-router-dom'
+import LandingIcon from '../components/landing/LandingIcon'
+import '../styles/pages/DashboardPage.css'
 
 // Obtener usuario seleccionado y definir estados
 function DashboardPage() {
@@ -81,17 +83,21 @@ function DashboardPage() {
   return (
     <div className="dashboard-page">
       <header className="dashboard-header">
-        {/* Revisar  tittle */}
-        <h1 className="dashboard-title">Dashboard</h1>
-        <p className="dashboard-description">
-          Overview of your personal inventory and groups.
-        </p>
+        <div>
+          <div className="workspace-kicker"><span /> WORKSPACE OVERVIEW</div>
+          <h1 className="dashboard-title">Welcome, {currentUser.displayName}</h1>
+          <p className="dashboard-description">Overview of your personal inventory and groups.</p>
+        </div>
+        <Link to="/items/new" className="primary-button dashboard-add">
+          <LandingIcon name="plus" size={18} /> Add item
+        </Link>
       </header>
 
       <section className="dashboard-metrics">
         <article className="dashboard-metric-card">
           <div className="dashboard-metric-top">
             <span className="dashboard-metric-label">My Items</span>
+            <span className="metric-icon"><LandingIcon name="box" /></span>
           </div>
 
           <span className="dashboard-metric-value">{itemCount}</span>
@@ -103,6 +109,7 @@ function DashboardPage() {
         <article className="dashboard-metric-card">
           <div className="dashboard-metric-top">
             <span className="dashboard-metric-label">My Groups</span>
+            <span className="metric-icon"><LandingIcon name="users" /></span>
           </div>
 
           <span className="dashboard-metric-value">{groupCount}</span>

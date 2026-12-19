@@ -1,6 +1,8 @@
+import ItemInformation from '../components/items/ItemInformation'
+import ItemNotes from '../components/items/ItemNotes'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { useUser } from '../context/UserContext'
+import { useUser } from '../context/userContext.js'
 import { getItemById, deleteItem } from '../services/itemService'
 import { getGroups } from '../services/groupService'
 import {
@@ -12,7 +14,7 @@ import {
   revokePublicLink,
 } from '../services/sharingService'
 import { getNotes, addNote } from '../services/noteService'
-import './ItemDetailsPage.css'
+import '../styles/pages/ItemDetailsPage.css'
 
 // Identifica item y usuario actual
 function ItemDetailsPage() {
@@ -56,6 +58,7 @@ function ItemDetailsPage() {
 
   // Carga de información
   useEffect(() => {
+    let ignore = false
     // Verifica usuario
     if (!currentUser) return
 
@@ -63,42 +66,74 @@ function ItemDetailsPage() {
       setLoading(true)
       setError('')
       setLoadingNotes(true)
+      setNoteError('')
+      setSharingError('')
+      setPublicLinkError('')
 
-      // Consultar item
+      let data
       try {
-        const data = await getItemById(currentUser.id, id)
+        data = await getItemById(currentUser.id, id)
+        if (ignore) return
         setItem(data)
-
-        // Historial de notas, cualquier usuario
-        const notesData = await getNotes(currentUser.id, id)
-        setNotes(notesData)
-
-        // Comprueba que el user es propietario
-        if (data.ownerId === currentUser.id) {
-          setLoadingSharing(true)
-          setLoadingPublicLink(true)
-
-          const [groupsData, sharesData, publicLinkData] = await Promise.all([
-            getGroups(currentUser.id),
-            getShares(currentUser.id, { itemId: id }),
-            getActivePublicLink(currentUser.id, id),
-          ])
-
-          setGroups(groupsData)
-          setShares(sharesData)
-          setPublicLink(publicLinkData)
-        }
       } catch (err) {
-        setError(err.message)
+        if (!ignore) {
+          setError(err.message)
+          setLoading(false)
+          setLoadingNotes(false)
+        }
+        return
       } finally {
-        setLoading(false)
-        setLoadingSharing(false)
-        setLoadingNotes(false)
-        setLoadingPublicLink(false)
+        if (!ignore) setLoading(false)
       }
+
+      async function loadNotes() {
+        try {
+          const notesData = await getNotes(currentUser.id, id)
+          if (!ignore) setNotes(notesData)
+        } catch (err) {
+          if (!ignore) setNoteError(err.message)
+        } finally {
+          if (!ignore) setLoadingNotes(false)
+        }
+      }
+
+      async function loadSharing() {
+        setLoadingSharing(true)
+        try {
+          const [groupsData, sharesData] = await Promise.all([
+            getGroups(currentUser.id), getShares(currentUser.id, { itemId: id }),
+          ])
+          if (!ignore) {
+            setGroups(groupsData)
+            setShares(sharesData)
+          }
+        } catch (err) {
+          if (!ignore) setSharingError(err.message)
+        } finally {
+          if (!ignore) setLoadingSharing(false)
+        }
+      }
+
+      async function loadPublicLink() {
+        setLoadingPublicLink(true)
+        try {
+          const link = await getActivePublicLink(currentUser.id, id)
+          if (!ignore) setPublicLink(link)
+        } catch (err) {
+          if (!ignore) setPublicLinkError(err.message)
+        } finally {
+          if (!ignore) setLoadingPublicLink(false)
+        }
+      }
+
+      await Promise.all([
+        loadNotes(),
+        ...(data.ownerId === currentUser.id ? [loadSharing(), loadPublicLink()] : []),
+      ])
     }
 
     loadItem()
+    return () => { ignore = true }
   }, [currentUser, id])
 
   // Compartir el objeto con un grupo
@@ -218,7 +253,7 @@ function ItemDetailsPage() {
       await navigator.clipboard.writeText(publicUrl)
       setPublicLinkMessage('Public link copied to clipboard.')
       setPublicLinkError('')
-    } catch (err) {
+    } catch {
       setPublicLinkError('Unable to copy the public link.')
     }
   }
@@ -294,7 +329,7 @@ function ItemDetailsPage() {
           {item.ownerId === currentUser.id && (
             <>
               <button
-                className="back-to-items-button"
+                className="secondary-button"
                 type="button"
                 onClick={() => navigate(`/items/${id}/edit`)}
               >
@@ -302,7 +337,7 @@ function ItemDetailsPage() {
               </button>
 
               <button
-                className="back-to-items-button"
+                className="danger-button"
                 type="button"
                 onClick={handleDelete}
                 disabled={deleting}
@@ -323,62 +358,7 @@ function ItemDetailsPage() {
       </div>
 
 
-      <section className="item-details-section">
-        <h2>Item Information</h2>
-
-        <div className="item-details-grid">
-          <div>
-            <span>Location</span>
-            <p>{item.location}</p>
-          </div>
-
-          <div>
-            <span>Quantity</span>
-            <p>{item.quantity}</p>
-          </div>
-
-          <div>
-            <span>Brand</span>
-            <p>{item.brand || 'Not specified'}</p>
-          </div>
-
-          <div>
-            <span>Model</span>
-            <p>{item.model || 'Not specified'}</p>
-          </div>
-
-          <div>
-            <span>Condition</span>
-            <p>{item.condition}</p>
-          </div>
-
-          <div>
-            <span>Management Decision</span>
-            <p>{item.managementDecision}</p>
-          </div>
-        </div>
-      </section>
-
-      <section className="item-details-section">
-        <h2>Purchase Information</h2>
-
-        <div className="item-details-grid">
-          <div>
-            <span>Purchase Date</span>
-            <p>{item.purchaseDate || 'Not specified'}</p>
-          </div>
-
-          <div>
-            <span>Purchase Price</span>
-            <p>
-              {item.purchasePrice !== null &&
-                item.purchasePrice !== undefined
-                ? `${item.purchasePrice} ${item.purchaseCurrency}`
-                : 'Not specified'}
-            </p>
-          </div>
-        </div>
-      </section>
+      <ItemInformation item={item} />
 
       {item.ownerId === currentUser.id && (
         <section className="item-details-section">
@@ -546,88 +526,11 @@ function ItemDetailsPage() {
         </section>
       )}
 
-      <section className="notes-section">
-        <div className="notes-header">
-          <h2>Notes & History</h2>
-          <span>{notes.length}</span>
-        </div>
-
-        <form className="note-form" onSubmit={handleAddNote}>
-          <div className="form-group">
-            <label htmlFor="note-content">Add a note</label>
-            <textarea
-              id="note-content"
-              value={noteContent}
-              onChange={(event) => setNoteContent(event.target.value)}
-              placeholder="Write your note..."
-              rows={4}
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="note-rating">Rating</label>
-            <select
-              id="note-rating"
-              value={noteRating}
-              onChange={(event) => setNoteRating(Number(event.target.value))}
-            >
-              <option value={5}>5 - Excellent</option>
-              <option value={4}>4 - Very Good</option>
-              <option value={3}>3 - Good</option>
-              <option value={2}>2 - Fair</option>
-              <option value={1}>1 - Poor</option>
-            </select>
-          </div>
-
-          {noteError && (
-            <p className="note-message error">{noteError}</p>
-          )}
-
-          {noteMessage && (
-            <p className="note-message success">{noteMessage}</p>
-          )}
-
-          <button type="submit" disabled={submittingNote || !noteContent.trim()}>
-            {submittingNote ? 'Adding...' : 'Add Note'}
-          </button>
-        </form>
-
-        <div className="notes-history">
-          <h3>Note History</h3>
-
-          {loadingNotes ? (
-            <p>Loading notes...</p>
-          ) : notes.length > 0 ? (
-            <div className="notes-list">
-              {notes.map((note) => (
-                <article className="note-card" key={note.id}>
-                  <div className="note-card-header">
-                    <div>
-                      <strong>
-                        {note.authorName || note.authorId}
-                      </strong>
-                      <span>
-                        {new Date(note.createdAt).toLocaleString()}
-                      </span>
-                    </div>
-
-                    <span className="note-rating">
-                      {note.rating}/5
-                    </span>
-                  </div>
-
-                  <p className="note-content">{note.content}</p>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <p className="notes-empty">
-              No notes have been added yet.
-            </p>
-          )}
-        </div>
-      </section>
+      <ItemNotes notes={notes} loadingNotes={loadingNotes}
+        noteContent={noteContent} setNoteContent={setNoteContent}
+        noteRating={noteRating} setNoteRating={setNoteRating}
+        noteError={noteError} noteMessage={noteMessage}
+        submittingNote={submittingNote} handleAddNote={handleAddNote} />
     </main>
   )
 }

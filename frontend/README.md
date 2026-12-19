@@ -1,5 +1,11 @@
 # Personal Item Inventory
 
+## Comprobaciones de desarrollo
+
+Desde `backend`, ejecuta `npm test` para comprobar validaciones y persistencia en archivos temporales.
+Desde `frontend`, ejecuta `npm run test:run` para las pruebas de React y `npm run lint` para ESLint.
+La descripción de los endpoints actuales está en `backend/openapi.yaml`.
+
 A web application for registering, organizing, and managing a personal inventory of items, with collaboration features through groups and public read-only links.
 
 ## 1. Project Overview
@@ -233,13 +239,18 @@ Initial data is prepared through `initialData.js`.
 
 ## 8. Users and Permissions
 
-The MVP includes several demo users to test collaboration features.
+The public landing page at `/` introduces the product and its benefits. The
+`/login` page selects an existing demo profile and `/register` creates a demo
+profile. The workspace opens at `/dashboard` after selection or creation.
+Logging out returns to the landing page. Public item links remain available
+through `/shared/:token` without selecting a profile.
 
-The active user is selected through the user selector available in the interface.
+The MVP includes several demo users to test collaboration features. The
+workspace also provides a selector to switch between them. The selected profile
+is remembered for the current browser tab session.
 
-The application uses this identifier to determine which operations the selected user can perform.
-
-**Important:** The user selector is a demonstration mechanism, not an authentication system. The MVP does not implement account registration, login, or identity verification.
+**Important:** Profile selection and creation are academic demonstration
+features. They do not verify identity or provide real password-based accounts.
 
 Access permissions are managed by the backend. The main rules include:
 

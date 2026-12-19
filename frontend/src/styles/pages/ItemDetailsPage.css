@@ -9,19 +9,19 @@
   margin: 0 0 8px;
   font-size: 28px;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--color-text);
 }
 
 .item-details-header p {
   margin: 0;
-  color: #6b7280;
+  color: var(--color-text-secondary);
   font-size: 14px;
   line-height: 1.6;
 }
 
 .item-details-section {
   background: #ffffff;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--color-border);
   border-radius: 10px;
   padding: 24px;
   margin-bottom: 24px;
@@ -31,7 +31,7 @@
   margin: 0 0 24px;
   font-size: 18px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--color-text);
 }
 
 .item-details-grid {
@@ -43,13 +43,13 @@
 .item-details-grid>div span {
   display: block;
   margin-bottom: 8px;
-  color: #6b7280;
+  color: var(--color-text-secondary);
   font-size: 13px;
 }
 
 .item-details-grid>div p {
   margin: 0;
-  color: #1f2937;
+  color: var(--color-text);
   font-size: 14px;
   font-weight: 500;
   overflow-wrap: anywhere;
@@ -57,10 +57,10 @@
 
 .back-to-items-button {
   padding: 10px 16px;
-  border: 1px solid #d1d5db;
+  border: 1px solid #c8d9cf;
   border-radius: 6px;
   background: #ffffff;
-  color: #374151;
+  color: #314c4e;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
@@ -68,7 +68,7 @@
 }
 
 .back-to-items-button:hover {
-  background: #f3f4f6;
+  background: #edf4ee;
 }
 
 /* Sharing section */
@@ -85,7 +85,7 @@
   margin: 0 0 16px;
   font-size: 15px;
   font-weight: 600;
-  color: #374151;
+  color: #314c4e;
 }
 
 .sharing-form {
@@ -98,10 +98,10 @@
   flex: 1;
   min-width: 0;
   padding: 10px 12px;
-  border: 1px solid #d1d5db;
+  border: 1px solid #c8d9cf;
   border-radius: 6px;
   background: #ffffff;
-  color: #374151;
+  color: #314c4e;
   font-size: 14px;
 }
 
@@ -110,7 +110,7 @@
   padding: 10px 16px;
   border: none;
   border-radius: 6px;
-  background: #2563eb;
+  background: #126f68;
   color: #ffffff;
   font-size: 13px;
   font-weight: 500;
@@ -120,7 +120,7 @@
 
 .sharing-form button:hover,
 .sharing-list button:hover {
-  background: #1d4ed8;
+  background: #09554f;
 }
 
 .sharing-form button:disabled,
@@ -144,13 +144,13 @@
   justify-content: space-between;
   gap: 16px;
   padding: 14px 16px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--color-border);
   border-radius: 8px;
-  background: #f9fafb;
+  background: #f5f8f3;
 }
 
 .sharing-list li span {
-  color: #1f2937;
+  color: var(--color-text);
   font-size: 14px;
   font-weight: 500;
   overflow-wrap: anywhere;
@@ -180,7 +180,7 @@
 }
 
 .sharing-empty {
-  color: #6b7280;
+  color: var(--color-text-secondary);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -190,7 +190,7 @@
   margin-top: 32px;
   padding: 24px;
   background: #ffffff;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--color-border);
   border-radius: 12px;
 }
 
@@ -209,7 +209,7 @@
 .notes-header h2,
 .notes-history h3 {
   margin: 0;
-  color: #1f2937;
+  color: var(--color-text);
 }
 
 .notes-header span {
@@ -219,9 +219,9 @@
   min-width: 28px;
   height: 28px;
   padding: 0 8px;
-  background: #f3f4f6;
+  background: #edf4ee;
   border-radius: 20px;
-  color: #4b5563;
+  color: #405b59;
   font-size: 14px;
   font-weight: 600;
 }
@@ -232,7 +232,7 @@
   flex-direction: column;
   gap: 18px;
   padding-bottom: 24px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .note-form .form-group {
@@ -242,7 +242,7 @@
 }
 
 .note-form label {
-  color: #374151;
+  color: #314c4e;
   font-size: 14px;
   font-weight: 600;
 }
@@ -251,10 +251,10 @@
 .note-form select {
   width: 100%;
   padding: 12px;
-  border: 1px solid #d1d5db;
+  border: 1px solid #c8d9cf;
   border-radius: 8px;
   background: #ffffff;
-  color: #1f2937;
+  color: var(--color-text);
   font: inherit;
   box-sizing: border-box;
 }
@@ -267,8 +267,8 @@
 .note-form textarea:focus,
 .note-form select:focus {
   outline: none;
-  border-color: #6366f1;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+  border-color: #4d8a77;
+  box-shadow: 0 0 0 3px rgba(77, 138, 119, 0.14);
 }
 
 .note-form button {
@@ -276,7 +276,7 @@
   padding: 10px 20px;
   border: none;
   border-radius: 8px;
-  background: #4f46e5;
+  background: #38665b;
   color: #ffffff;
   font-weight: 600;
   cursor: pointer;
@@ -284,7 +284,7 @@
 }
 
 .note-form button:hover:not(:disabled) {
-  background: #4338ca;
+  background: #38665b;
 }
 
 .note-form button:disabled {
@@ -324,8 +324,8 @@
 
 .note-card {
   padding: 18px;
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
+  background: #f5f8f3;
+  border: 1px solid var(--color-border);
   border-radius: 10px;
 }
 
@@ -336,20 +336,20 @@
 }
 
 .note-card-header strong {
-  color: #1f2937;
+  color: var(--color-text);
   font-size: 14px;
 }
 
 .note-card-header span:not(.note-rating) {
-  color: #6b7280;
+  color: var(--color-text-secondary);
   font-size: 12px;
 }
 
 .note-rating {
   padding: 5px 10px;
-  background: #eef2ff;
+  background: #e6f1e9;
   border-radius: 20px;
-  color: #4338ca;
+  color: #38665b;
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
@@ -357,7 +357,7 @@
 
 .note-content {
   margin: 14px 0 0;
-  color: #374151;
+  color: #314c4e;
   font-size: 14px;
   line-height: 1.6;
   white-space: pre-wrap;
@@ -367,9 +367,9 @@
 .notes-empty {
   margin: 0;
   padding: 20px;
-  background: #f9fafb;
+  background: #f5f8f3;
   border-radius: 8px;
-  color: #6b7280;
+  color: var(--color-text-secondary);
   font-size: 14px;
   text-align: center;
 }

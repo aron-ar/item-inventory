@@ -23,6 +23,7 @@ export async function apiRequest(endpoint, options = {}) {
     // code: Obtiene el código error desde el backend
     error.status = response.status
     error.code = responseData?.error?.code || responseData?.code
+    error.details = responseData?.error?.details
 
     throw error
   }

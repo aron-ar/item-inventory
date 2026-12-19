@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { getPublicItem } from '../services/sharingService'
+import '../styles/pages/PublicItemPage.css'
 
 function PublicItemPage() {
     // Identifica el token publico
@@ -23,7 +24,7 @@ function PublicItemPage() {
                 if (!cancelled) {
                     setItem(data)
                 }
-            } catch (err) {
+            } catch {
                 if (!cancelled) {
                     setError('This public link is invalid or no longer available.')
                 }

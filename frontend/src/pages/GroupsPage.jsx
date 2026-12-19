@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useUser } from '../context/UserContext'
+import { useUser } from '../context/userContext.js'
+import LandingIcon from '../components/landing/LandingIcon'
 import { getGroups, createGroup, getInvitations, acceptInvitation, rejectInvitation } from '../services/groupService'
-import './GroupsPage.css'
+import '../styles/pages/GroupsPage.css'
 
 // Inicializar compomente y estados
 function GroupsPage() {
   const navigate = useNavigate()
   const {
     currentUser,
-    users,
     loading: userLoading,
     error: userError,
   } = useUser()
@@ -32,12 +32,8 @@ function GroupsPage() {
 
   useEffect(() => {
     // Verifica usuario actual
-    if (!currentUser) {
-      setGroups([])
-      setInvitations([])
-      setLoading(false)
-      return
-    }
+    if (!currentUser) return
+    let ignore = false
 
     // Carga de datos
     async function loadGroupsAndInvitations() {
@@ -50,6 +46,8 @@ function GroupsPage() {
           getInvitations(currentUser.id),
         ])
 
+        if (ignore) return
+
         setGroups(groupsData)
 
         // Invitaciones enviadas al usuario actual y pendientes
@@ -61,13 +59,14 @@ function GroupsPage() {
 
         setInvitations(receivedInvitations)
       } catch (err) {
-        setError(err.message)
+        if (!ignore) setError(err.message)
       } finally {
-        setLoading(false)
+        if (!ignore) setLoading(false)
       }
     }
 
     loadGroupsAndInvitations()
+    return () => { ignore = true }
   }, [currentUser])
 
   // Responder una invitación
@@ -149,13 +148,15 @@ function GroupsPage() {
     }
   }
 
-  if (userLoading || loading) {
+  if (userLoading) {
+    return <main className="page">Loading users...</main>
+  }
+  if (userError) return <main className="page">Error: {userError}</main>
+  if (!currentUser) return <main className="page">No demo user available.</main>
+  if (loading) {
     return <main className="page">Loading groups...</main>
   }
 
-  if (userError) {
-    return <main className="page">Error: {userError}</main>
-  }
 
   return (
     <main className="groups-page">
@@ -285,7 +286,10 @@ function GroupsPage() {
           {groups.map((group) => (
             <article className="group-card" key={group.id}>
               <div className="group-card-header">
-                <h2>{group.name}</h2>
+                <div className="workspace-card-title">
+                  <span className="workspace-card-icon group-card-icon"><LandingIcon name="users" size={19} /></span>
+                  <h2>{group.name}</h2>
+                </div>
                 <span className="group-role">{group.role}</span>
               </div>
 

@@ -61,7 +61,7 @@
 
 .secondary-button:hover {
   background: var(--color-background);
-  border-color: #cbd5e1;
+  border-color: #b7cec0;
 }
 
 /* Feedback messages */
@@ -136,7 +136,7 @@
 .group-form-field input:focus,
 .group-form-field textarea:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 0 0 3px rgba(18, 111, 104, 0.14);
 }
 
 .group-form-actions {
@@ -192,7 +192,7 @@
 }
 
 .group-card:hover {
-  border-color: #cbd5e1;
+  border-color: #b7cec0;
   box-shadow: var(--shadow-md);
   transform: translateY(-2px);
 }

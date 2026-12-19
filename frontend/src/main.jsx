@@ -3,7 +3,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 // Proporciona el contexto global del usuario
-import { UserProvider } from './context/UserContext'
+import { UserProvider } from './context/UserProvider.jsx'
 import './index.css'
 import App from './App.jsx'
 

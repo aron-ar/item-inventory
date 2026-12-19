@@ -1,13 +1,14 @@
 
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useUser } from '../context/UserContext'
+import { useUser } from '../context/userContext.js'
 import { getItems } from '../services/itemService'
 import { getCategories } from '../services/categoryService'
-import './ItemsPage.css'
+import LandingIcon from '../components/landing/LandingIcon'
+import '../styles/pages/ItemsPage.css'
 //das
 function ItemsPage() {
-  const { currentUser } = useUser()
+  const { currentUser, loading: userLoading, error: userError } = useUser()
 
   // Items recibidos del backend  
   const [items, setItems] = useState([])
@@ -82,11 +83,7 @@ function ItemsPage() {
   // Carga de items y cateegorias desde backend
   useEffect(() => {
     //Verifica user
-    if (!currentUser?.id) {
-      setItems([])
-      setLoading(false)
-      return
-    }
+    if (!currentUser?.id) return
 
     let isActive = true
 
@@ -95,8 +92,9 @@ function ItemsPage() {
         setLoading(true)
         setError(null)
 
-        const data = await getItems(currentUser.id)
-        const categoriesData = await getCategories()
+        const [data, categoriesData] = await Promise.all([
+          getItems(currentUser.id), getCategories(),
+        ])
 
         if (isActive) {
           setItems(data)
@@ -120,6 +118,9 @@ function ItemsPage() {
     }
   }, [currentUser?.id])
 
+  if (userLoading) return <main className="page">Loading users...</main>
+  if (userError) return <main className="page">Error: {userError}</main>
+  if (!currentUser) return <main className="page">No demo user available.</main>
   if (loading) {
     return <main className="page">Loading items...</main>
   }
@@ -274,7 +275,10 @@ function ItemsPage() {
           {sortedItems.map((item) => (
             <article className="item-card" key={item.id}>
               <div className="item-card-header">
-                <h2>{item.name}</h2>
+                <div className="workspace-card-title">
+                  <span className="workspace-card-icon"><LandingIcon name="box" size={19} /></span>
+                  <h2>{item.name}</h2>
+                </div>
                 <span className="item-quantity">
                   Qty: {item.quantity}
                 </span>
@@ -306,7 +310,7 @@ function ItemsPage() {
 
               <div className="item-card-footer">
                 <Link to={`/items/${item.id}`}>
-                  View details →
+                  View details <LandingIcon name="arrow" size={16} />
                 </Link>
               </div>
             </article>

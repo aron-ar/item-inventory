@@ -1,0 +1,355 @@
+openapi: 3.0.3
+info:
+  title: Personal Item Inventory API
+  version: 1.0.0
+  description: API del MVP con usuarios de demostración y persistencia JSON.
+servers:
+  - url: http://localhost:3000
+components:
+  parameters:
+    DemoUser:
+      name: X-User-Id
+      in: header
+      required: true
+      schema: { type: string }
+      description: Identificador del usuario demo seleccionado.
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string }
+  schemas:
+    ItemInput:
+      type: object
+      required: [name, categoryId, location, quantity, condition, managementDecision]
+      properties:
+        name: { type: string }
+        description: { type: string, nullable: true }
+        categoryId: { type: string }
+        location: { type: string }
+        quantity: { type: integer, minimum: 1 }
+        brand: { type: string, nullable: true }
+        model: { type: string, nullable: true }
+        condition:
+          type: string
+          enum: [New, Like new, Good, Acceptable, Poor, For parts]
+        managementDecision:
+          type: string
+          enum: [In use, In storage, Loaned, For sale, Broken, Needs repair]
+        purchaseDate: { type: string, format: date, nullable: true }
+        purchasePrice: { type: number, minimum: 0, nullable: true }
+        purchaseCurrency: { type: string, enum: [RUB, USD, EUR], nullable: true }
+        expectedUpdatedAt: { type: string, format: date-time, description: Requerido al editar. }
+    GroupInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        description: { type: string, nullable: true }
+    NoteInput:
+      type: object
+      required: [itemId, content, rating]
+      properties:
+        itemId: { type: string }
+        content: { type: string }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+    ShareInput:
+      type: object
+      required: [itemId, groupId]
+      properties:
+        itemId: { type: string }
+        groupId: { type: string }
+    ItemReference:
+      type: object
+      required: [itemId]
+      properties:
+        itemId: { type: string }
+    InvitationInput:
+      type: object
+      required: [invitedUserId]
+      properties:
+        invitedUserId: { type: string }
+    Response:
+      type: object
+      properties:
+        success: { type: boolean }
+        data: {}
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  field: { type: string }
+                  message: { type: string }
+  responses:
+    Result:
+      description: Operación completada.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Response' }
+    Created:
+      description: Recurso creado.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Response' }
+    Error:
+      description: Error de entrada, estado o procesamiento.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Response' }
+paths:
+  /api/users:
+    get:
+      summary: Consultar usuarios demo
+      responses:
+        '200': { $ref: '#/components/responses/Result' }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      summary: Crear perfil de demostración
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [displayName]
+              properties:
+                displayName: { type: string, minLength: 1, maxLength: 60 }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '409': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+  /api/categories:
+    get:
+      summary: Consultar categorías
+      responses:
+        '200': { $ref: '#/components/responses/Result' }
+        default: { $ref: '#/components/responses/Error' }
+  /api/items:
+    parameters:
+      - $ref: '#/components/parameters/DemoUser'
+    get:
+      summary: Consultar objetos propios
+      responses:
+        '200': { $ref: '#/components/responses/Result' }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      summary: Crear objeto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ItemInput' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        default: { $ref: '#/components/responses/Error' }
+  /api/items/{id}:
+    parameters:
+      - $ref: '#/components/parameters/DemoUser'
+      - $ref: '#/components/parameters/Id'
+    get:
+      summary: Consultar objeto disponible
+      responses:
+        '200': { $ref: '#/components/responses/Result' }
+        default: { $ref: '#/components/responses/Error' }
+    put:
+      summary: Actualizar objeto propio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ItemInput' }
+      responses:
+        '200': { $ref: '#/components/responses/Result' }
+        '409': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+    delete:
+      summary: Eliminar objeto propio
+      responses:
+        '200': { $ref: '#/components/responses/Result' }
+        default: { $ref: '#/components/responses/Error' }
+  /api/groups:
+    parameters:
+      - $ref: '#/components/parameters/DemoUser'
+    get:
+      summary: Consultar grupos disponibles
+      responses:
+        '200': { $ref: '#/components/responses/Result' }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      summary: Crear grupo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GroupInput' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        default: { $ref: '#/components/responses/Error' }
+  /api/groups/{id}:
+    parameters:
+      - $ref: '#/components/parameters/DemoUser'
+      - $ref: '#/components/parameters/Id'
+    get:
+      summary: Consultar grupo
+      responses:
+        '200': { $ref: '#/components/responses/Result' }
+        default: { $ref: '#/components/responses/Error' }
+    put:
+      summary: Actualizar grupo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GroupInput' }
+      responses:
+        '200': { $ref: '#/components/responses/Result' }
+        default: { $ref: '#/components/responses/Error' }
+    delete:
+      summary: Eliminar grupo y sus relaciones
+      responses:
+        '200': { $ref: '#/components/responses/Result' }
+        default: { $ref: '#/components/responses/Error' }
+  /api/groups/{id}/invitations:
+    parameters:
+      - $ref: '#/components/parameters/DemoUser'
+      - $ref: '#/components/parameters/Id'
+    post:
+      summary: Invitar usuario al grupo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InvitationInput' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        default: { $ref: '#/components/responses/Error' }
+  /api/groups/{id}/members/{userId}:
+    parameters:
+      - $ref: '#/components/parameters/DemoUser'
+      - $ref: '#/components/parameters/Id'
+      - name: userId
+        in: path
+        required: true
+        schema: { type: string }
+    delete:
+      summary: Retirar miembro o abandonar grupo
+      responses:
+        '200': { $ref: '#/components/responses/Result' }
+        default: { $ref: '#/components/responses/Error' }
+  /api/invitations:
+    parameters:
+      - $ref: '#/components/parameters/DemoUser'
+    get:
+      summary: Consultar invitaciones
+      responses:
+        '200': { $ref: '#/components/responses/Result' }
+        default: { $ref: '#/components/responses/Error' }
+  /api/invitations/{id}/accept:
+    parameters:
+      - $ref: '#/components/parameters/DemoUser'
+      - $ref: '#/components/parameters/Id'
+    post:
+      summary: Aceptar invitación
+      responses:
+        '200': { $ref: '#/components/responses/Result' }
+        default: { $ref: '#/components/responses/Error' }
+  /api/invitations/{id}/reject:
+    parameters:
+      - $ref: '#/components/parameters/DemoUser'
+      - $ref: '#/components/parameters/Id'
+    post:
+      summary: Rechazar invitación
+      responses:
+        '200': { $ref: '#/components/responses/Result' }
+        default: { $ref: '#/components/responses/Error' }
+  /api/shares:
+    parameters:
+      - $ref: '#/components/parameters/DemoUser'
+    get:
+      summary: Consultar comparticiones
+      parameters:
+        - { name: itemId, in: query, schema: { type: string } }
+        - { name: groupId, in: query, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/Result' }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      summary: Compartir objeto con grupo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ShareInput' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        default: { $ref: '#/components/responses/Error' }
+  /api/shares/{id}:
+    parameters:
+      - $ref: '#/components/parameters/DemoUser'
+      - $ref: '#/components/parameters/Id'
+    delete:
+      summary: Retirar compartición
+      responses:
+        '200': { $ref: '#/components/responses/Result' }
+        default: { $ref: '#/components/responses/Error' }
+  /api/notes:
+    parameters:
+      - $ref: '#/components/parameters/DemoUser'
+    get:
+      summary: Consultar notas
+      parameters:
+        - { name: itemId, in: query, required: true, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/Result' }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      summary: Añadir nota
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NoteInput' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        default: { $ref: '#/components/responses/Error' }
+  /api/public-links:
+    parameters:
+      - $ref: '#/components/parameters/DemoUser'
+    get:
+      summary: Consultar enlace activo
+      parameters:
+        - { name: itemId, in: query, required: true, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/Result' }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      summary: Generar enlace público
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ItemReference' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        default: { $ref: '#/components/responses/Error' }
+  /api/public-links/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      summary: Consultar objeto mediante token público
+      responses:
+        '200': { $ref: '#/components/responses/Result' }
+        default: { $ref: '#/components/responses/Error' }
+    delete:
+      summary: Revocar enlace por identificador
+      parameters:
+        - $ref: '#/components/parameters/DemoUser'
+      responses:
+        '200': { $ref: '#/components/responses/Result' }
+        default: { $ref: '#/components/responses/Error' }

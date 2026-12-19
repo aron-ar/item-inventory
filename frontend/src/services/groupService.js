@@ -87,3 +87,10 @@ export function updateGroup(userId, groupId, groupData) {
     body: JSON.stringify(groupData),
   })
 }
+
+export function deleteGroup(userId, groupId) {
+  return apiRequest(`/groups/${groupId}`, {
+    method: 'DELETE',
+    headers: { 'X-User-Id': userId },
+  })
+}

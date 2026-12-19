@@ -9,6 +9,7 @@ import {
   getGroupById,
   createGroup,
   updateGroup,
+  deleteGroup,
   createInvitation,
   getInvitations,
   acceptInvitation,
@@ -25,6 +26,7 @@ import {
   getPublicItemByToken
 } from "./services/sharingService.js";
 import { addNote, getNotes } from "./services/noteService.js";
+import { createDemoUser } from "./services/userService.js";
 
 const PORT = 3000;
 
@@ -49,6 +51,14 @@ function sendError(res, error) {
     USER_ID_REQUIRED: {
       statusCode: 400,
       message: "A valid user identifier is required."
+    },
+    INVALID_DEMO_USER: {
+      statusCode: 400,
+      message: "Enter a profile name of up to 60 characters."
+    },
+    DEMO_USER_EXISTS: {
+      statusCode: 409,
+      message: "A demo profile with this name already exists."
     },
     REQUEST_BODY_REQUIRED: {
       statusCode: 400,
@@ -154,6 +164,14 @@ function sendError(res, error) {
       statusCode: 409,
       message: "A pending invitation already exists for this user."
     },
+    INVITATION_NOT_FOUND: {
+      statusCode: 404,
+      message: "Invitation not found."
+    },
+    INVITATION_NOT_PENDING: {
+      statusCode: 409,
+      message: "This invitation has already been processed."
+    },
     VERSION_CONFLICT: {
       statusCode: 409,
       message: "The item has been modified. Please reload it and try again."
@@ -165,6 +183,7 @@ function sendError(res, error) {
 
   // Error no registrado
   if (!mappedError) {
+    console.error("Request failed:", error);
     sendJson(res, 500, {
       success: false,
       error: {
@@ -180,7 +199,8 @@ function sendError(res, error) {
     success: false,
     error: {
       code: errorCode,
-      message: mappedError.message
+      message: mappedError.message,
+      ...(Array.isArray(error.details) ? { details: error.details } : {})
     }
   });
 }
@@ -442,6 +462,15 @@ const server = createServer((req, res) => {
     }
 
     // Crear un grupo
+    if (req.method === "DELETE" && req.url.match(/^\/api\/groups\/[^/]+$/)) {
+      const userId = getUserId(req);
+      const groupId = req.url.split("/")[3];
+      const group = await deleteGroup(userId, groupId);
+      sendJson(res, 200, { success: true, data: group });
+      return;
+    }
+
+    // Crear un grupo
     if (req.method === "POST" && req.url === "/api/groups") {
       const userId = getUserId(req);
       const body = await readRequestBody(req);
@@ -690,6 +719,13 @@ const server = createServer((req, res) => {
         data: data.categories
       });
 
+      return;
+    }
+
+    // Obtener usuarios demo
+    if (req.method === "POST" && req.url === "/api/users") {
+      const user = await createDemoUser(await readRequestBody(req));
+      sendJson(res, 201, { success: true, data: user });
       return;
     }
 

@@ -1,17 +1,18 @@
 
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate, Navigate } from 'react-router-dom'
-import { useUser } from '../context/UserContext'
+import { useUser } from '../context/userContext.js'
 import {
   getGroupById,
   getInvitations,
   createInvitation,
   removeGroupMember,
-  updateGroup
+  updateGroup,
+  deleteGroup
 } from '../services/groupService'
 import { getItemById } from '../services/itemService'
 import { getShares } from '../services/sharingService'
-import './GroupDetailsPage.css'
+import '../styles/pages/GroupDetailsPage.css'
 
 // Inicializar componente y estados
 function GroupDetailsPage() {
@@ -41,12 +42,14 @@ function GroupDetailsPage() {
   const [editName, setEditName] = useState('')
   const [editDescription, setEditDescription] = useState('')
   const [savingChanges, setSavingChanges] = useState(false)
+  const [deletingGroup, setDeletingGroup] = useState(false)
 
   // Items compartidos
   const [sharedItems, setSharedItems] = useState([])
 
   // Carga información del grupo
   useEffect(() => {
+    let ignore = false
     if (!currentUser) return
 
     async function loadGroup() {
@@ -57,8 +60,10 @@ function GroupDetailsPage() {
         const [groupData, invitationsData, sharesData] = await Promise.all([
           getGroupById(currentUser.id, id),
           getInvitations(currentUser.id),
-          getShares(currentUser.id, { groupId: id }),
+          isMembersPage ? Promise.resolve([]) : getShares(currentUser.id, { groupId: id }),
         ])
+
+        if (ignore) return
 
         setGroup(groupData)
 
@@ -67,6 +72,8 @@ function GroupDetailsPage() {
             invitation.groupId === id &&
             invitation.status === 'pending'
         )
+
+        if (ignore) return
 
         setPendingInvitations(groupPendingInvitations)
 
@@ -77,17 +84,18 @@ function GroupDetailsPage() {
           )
         )
 
-        setSharedItems(sharedItemsData)
+        if (!ignore) setSharedItems(sharedItemsData)
 
       } catch (err) {
-        setError(err.message)
+        if (!ignore) setError(err.message)
       } finally {
-        setLoading(false)
+        if (!ignore) setLoading(false)
       }
     }
 
     loadGroup()
-  }, [currentUser, id])
+    return () => { ignore = true }
+  }, [currentUser, id, isMembersPage])
 
   // Enviar una invitación
   async function handleSendInvitation(event) {
@@ -218,6 +226,19 @@ function GroupDetailsPage() {
     return <main className="page">Group not found.</main>
   }
 
+  async function handleDeleteGroup() {
+    if (!window.confirm(`Delete "${group.name}" and its group relationships?`)) return
+    setDeletingGroup(true)
+    setError(null)
+    try {
+      await deleteGroup(currentUser.id, id)
+      navigate('/groups')
+    } catch (err) {
+      setError(err.message)
+      setDeletingGroup(false)
+    }
+  }
+
   const isOwner = group.ownerId === currentUser.id
   const role = isOwner ? 'Owner' : 'Member'
 
@@ -315,7 +336,12 @@ function GroupDetailsPage() {
                 {role}
               </span>
               {isOwner && !isMembersPage && !isEditing && (
-                <button className='back-button' onClick={handleStartEditing}>
+                <button className="danger-button" type="button" onClick={handleDeleteGroup} disabled={deletingGroup}>
+                  {deletingGroup ? 'Deleting...' : 'Delete Group'}
+                </button>
+              )}
+              {isOwner && !isMembersPage && !isEditing && (
+                <button className="secondary-button" onClick={handleStartEditing}>
                   Edit Group
                 </button>
               )}
@@ -338,7 +364,7 @@ function GroupDetailsPage() {
         </div>
       </section>
 
-      <section className="group-shared-items-section">
+      {!isMembersPage && <section className="group-shared-items-section">
         <div className="group-shared-items-header">
           <h2>Shared Items</h2>
           <span>{sharedItems.length}</span>
@@ -374,7 +400,7 @@ function GroupDetailsPage() {
             No items have been shared with this group yet.
           </p>
         )}
-      </section>
+      </section>}
 
       
       {isMembersPage && isOwner && (

@@ -113,7 +113,7 @@
     height: 26px;
     padding: 0 8px;
     border-radius: 20px;
-    background: #e5e7eb;
+    background: var(--color-border);
     color: var(--color-text-secondary);
     font-size: 12px;
     font-weight: 600;
@@ -140,7 +140,7 @@
 }
 
 .group-member-card:hover {
-    border-color: #cbd5e1;
+    border-color: #b7cec0;
     box-shadow: var(--shadow-md);
 }
 
@@ -380,7 +380,7 @@
     justify-content: space-between;
     gap: 16px;
     padding: 18px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #d9e7dc;
     border-radius: 10px;
     background-color: #ffffff;
 }
@@ -392,12 +392,12 @@
 
 .group-shared-item-info p {
     margin: 0 0 10px;
-    color: #64748b;
+    color: #526b62;
     line-height: 1.5;
 }
 
 .group-shared-item-info span {
-    color: #64748b;
+    color: #526b62;
     font-size: 13px;
 }
 
@@ -406,21 +406,21 @@
     padding: 8px 14px;
     border: none;
     border-radius: 6px;
-    background-color: #2563eb;
+    background-color: #126f68;
     color: #ffffff;
     font-weight: 500;
     cursor: pointer;
 }
 
 .group-shared-item-card button:hover {
-    background-color: #1d4ed8;
+    background-color: #09554f;
 }
 
 .group-shared-items-empty {
     padding: 20px;
-    border: 1px dashed #cbd5e1;
+    border: 1px dashed #b7cec0;
     border-radius: 8px;
-    color: #64748b;
+    color: #526b62;
     text-align: center;
 }
 

@@ -1,3 +1,4 @@
+import { normalizeItemInput } from '../utils/itemData.js';
 // randomUUID genera identificadores únicos mediante UUID
 import { randomUUID } from "node:crypto";
 import { getData, updateData } from "../data/dataManager.js";
@@ -36,20 +37,7 @@ export async function createItem(userId, input) {
     }
 
     // Normalizar los campos
-    const itemData = {
-      name: input.name.trim(),
-      description: input.description?.trim() || null,
-      categoryId: input.categoryId,
-      location: input.location.trim(),
-      quantity: input.quantity,
-      brand: input.brand?.trim() || null,
-      model: input.model?.trim() || null,
-      condition: input.condition,
-      managementDecision: input.managementDecision,
-      purchaseDate: input.purchaseDate || null,
-      purchasePrice: input.purchasePrice ?? null,
-      purchaseCurrency: input.purchaseCurrency ?? null
-    };
+    const itemData = normalizeItemInput(input);
 
     // Generar el elemento
     const now = new Date().toISOString();
@@ -210,20 +198,7 @@ export async function updateItem(userId, itemId, input) {
     }
 
     // Normalizar los campos opcionales
-    const itemData = {
-      name: input.name.trim(),
-      description: input.description?.trim() || null,
-      categoryId: input.categoryId,
-      location: input.location.trim(),
-      quantity: input.quantity,
-      brand: input.brand?.trim() || null,
-      model: input.model?.trim() || null,
-      condition: input.condition,
-      managementDecision: input.managementDecision,
-      purchaseDate: input.purchaseDate || null,
-      purchasePrice: input.purchasePrice ?? null,
-      purchaseCurrency: input.purchaseCurrency ?? null
-    };
+    const itemData = normalizeItemInput(input);
 
     // Actualiza el elemento conservando su identidad
     updatedItem = {
