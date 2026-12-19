@@ -9,7 +9,7 @@ const benefits = [
 ]
 
 const steps = [
-  ['01', 'Choose your profile', 'Enter the academic demo with an available profile.'],
+  ['01', 'Create your account', 'Sign up securely with your email and password.'],
   ['02', 'Add your belongings', 'Record the details that matter, including location and condition.'],
   ['03', 'Organize and share', 'Find items quickly and share selected records with a group.'],
 ]
@@ -126,7 +126,7 @@ export default function LandingPage() {
       </section>
       <section className="landing-bottom">
         <div className="landing-container landing-cta">
-          <div><h2>Ready to organize your inventory?</h2><p>Choose a demo profile to explore the workspace.</p></div>
+          <div><h2>Ready to organize your inventory?</h2><p>Create an account or sign in to open your workspace.</p></div>
           <Link className="landing-button" to="/login">Get started <LandingIcon name="arrow" size={19} /></Link>
         </div>
       </section>

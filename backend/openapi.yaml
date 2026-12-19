@@ -2,17 +2,16 @@ openapi: 3.0.3
 info:
   title: Personal Item Inventory API
   version: 1.0.0
-  description: API del MVP con usuarios de demostración y persistencia JSON.
+  description: API de inventario con autenticación por sesión en cookie HttpOnly.
 servers:
   - url: http://localhost:3000
 components:
+  securitySchemes:
+    SessionCookie:
+      type: apiKey
+      in: cookie
+      name: inventory_session
   parameters:
-    DemoUser:
-      name: X-User-Id
-      in: header
-      required: true
-      schema: { type: string }
-      description: Identificador del usuario demo seleccionado.
     Id:
       name: id
       in: path
@@ -105,34 +104,104 @@ components:
 paths:
   /api/users:
     get:
-      summary: Consultar usuarios demo
+      summary: Consultar perfiles activos disponibles para invitaciones
       responses:
         '200': { $ref: '#/components/responses/Result' }
         default: { $ref: '#/components/responses/Error' }
-    post:
-      summary: Crear perfil de demostración
+  /api/users/me:
+    patch:
+      summary: Actualizar el perfil autenticado
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [displayName]
               properties:
                 displayName: { type: string, minLength: 1, maxLength: 60 }
+                email: { type: string, format: email, maxLength: 254 }
+      responses:
+        '200': { $ref: '#/components/responses/Result' }
+        '409': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+    delete:
+      summary: Desactivar la cuenta sin eliminar sus datos
+      responses:
+        '200': { $ref: '#/components/responses/Result' }
+        default: { $ref: '#/components/responses/Error' }
+  /api/auth/register:
+    post:
+      summary: Registrar una cuenta e iniciar sesión
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [displayName, email, password]
+              properties:
+                displayName: { type: string, minLength: 1, maxLength: 60 }
+                email: { type: string, format: email, maxLength: 254 }
+                password: { type: string, minLength: 8, maxLength: 128 }
       responses:
         '201': { $ref: '#/components/responses/Created' }
         '409': { $ref: '#/components/responses/Error' }
         default: { $ref: '#/components/responses/Error' }
+  /api/auth/login:
+    post:
+      summary: Iniciar sesión con email y contraseña
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8, maxLength: 128 }
+      responses:
+        '200': { $ref: '#/components/responses/Result' }
+        default: { $ref: '#/components/responses/Error' }
+  /api/auth/reactivate:
+    post:
+      summary: Reactivar una cuenta desactivada
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8, maxLength: 128 }
+      responses:
+        '200': { $ref: '#/components/responses/Result' }
+        default: { $ref: '#/components/responses/Error' }
+  /api/auth/logout:
+    post:
+      summary: Revocar la sesión actual
+      security: []
+      responses:
+        '200': { $ref: '#/components/responses/Result' }
+  /api/auth/me:
+    get:
+      summary: Consultar la cuenta autenticada
+      responses:
+        '200': { $ref: '#/components/responses/Result' }
+        '401': { $ref: '#/components/responses/Error' }
   /api/categories:
     get:
       summary: Consultar categorías
+      security: []
       responses:
         '200': { $ref: '#/components/responses/Result' }
         default: { $ref: '#/components/responses/Error' }
   /api/items:
-    parameters:
-      - $ref: '#/components/parameters/DemoUser'
     get:
       summary: Consultar objetos propios
       responses:
@@ -150,7 +219,6 @@ paths:
         default: { $ref: '#/components/responses/Error' }
   /api/items/{id}:
     parameters:
-      - $ref: '#/components/parameters/DemoUser'
       - $ref: '#/components/parameters/Id'
     get:
       summary: Consultar objeto disponible
@@ -174,8 +242,6 @@ paths:
         '200': { $ref: '#/components/responses/Result' }
         default: { $ref: '#/components/responses/Error' }
   /api/groups:
-    parameters:
-      - $ref: '#/components/parameters/DemoUser'
     get:
       summary: Consultar grupos disponibles
       responses:
@@ -193,7 +259,6 @@ paths:
         default: { $ref: '#/components/responses/Error' }
   /api/groups/{id}:
     parameters:
-      - $ref: '#/components/parameters/DemoUser'
       - $ref: '#/components/parameters/Id'
     get:
       summary: Consultar grupo
@@ -217,7 +282,6 @@ paths:
         default: { $ref: '#/components/responses/Error' }
   /api/groups/{id}/invitations:
     parameters:
-      - $ref: '#/components/parameters/DemoUser'
       - $ref: '#/components/parameters/Id'
     post:
       summary: Invitar usuario al grupo
@@ -231,7 +295,6 @@ paths:
         default: { $ref: '#/components/responses/Error' }
   /api/groups/{id}/members/{userId}:
     parameters:
-      - $ref: '#/components/parameters/DemoUser'
       - $ref: '#/components/parameters/Id'
       - name: userId
         in: path
@@ -243,8 +306,6 @@ paths:
         '200': { $ref: '#/components/responses/Result' }
         default: { $ref: '#/components/responses/Error' }
   /api/invitations:
-    parameters:
-      - $ref: '#/components/parameters/DemoUser'
     get:
       summary: Consultar invitaciones
       responses:
@@ -252,7 +313,6 @@ paths:
         default: { $ref: '#/components/responses/Error' }
   /api/invitations/{id}/accept:
     parameters:
-      - $ref: '#/components/parameters/DemoUser'
       - $ref: '#/components/parameters/Id'
     post:
       summary: Aceptar invitación
@@ -261,7 +321,6 @@ paths:
         default: { $ref: '#/components/responses/Error' }
   /api/invitations/{id}/reject:
     parameters:
-      - $ref: '#/components/parameters/DemoUser'
       - $ref: '#/components/parameters/Id'
     post:
       summary: Rechazar invitación
@@ -269,8 +328,6 @@ paths:
         '200': { $ref: '#/components/responses/Result' }
         default: { $ref: '#/components/responses/Error' }
   /api/shares:
-    parameters:
-      - $ref: '#/components/parameters/DemoUser'
     get:
       summary: Consultar comparticiones
       parameters:
@@ -291,7 +348,6 @@ paths:
         default: { $ref: '#/components/responses/Error' }
   /api/shares/{id}:
     parameters:
-      - $ref: '#/components/parameters/DemoUser'
       - $ref: '#/components/parameters/Id'
     delete:
       summary: Retirar compartición
@@ -299,8 +355,6 @@ paths:
         '200': { $ref: '#/components/responses/Result' }
         default: { $ref: '#/components/responses/Error' }
   /api/notes:
-    parameters:
-      - $ref: '#/components/parameters/DemoUser'
     get:
       summary: Consultar notas
       parameters:
@@ -319,8 +373,6 @@ paths:
         '201': { $ref: '#/components/responses/Created' }
         default: { $ref: '#/components/responses/Error' }
   /api/public-links:
-    parameters:
-      - $ref: '#/components/parameters/DemoUser'
     get:
       summary: Consultar enlace activo
       parameters:
@@ -343,13 +395,14 @@ paths:
       - $ref: '#/components/parameters/Id'
     get:
       summary: Consultar objeto mediante token público
+      security: []
       responses:
         '200': { $ref: '#/components/responses/Result' }
         default: { $ref: '#/components/responses/Error' }
     delete:
       summary: Revocar enlace por identificador
-      parameters:
-        - $ref: '#/components/parameters/DemoUser'
       responses:
         '200': { $ref: '#/components/responses/Result' }
         default: { $ref: '#/components/responses/Error' }
+security:
+  - SessionCookie: []

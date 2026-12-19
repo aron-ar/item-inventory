@@ -288,6 +288,12 @@
   border-color: var(--color-primary);
 }
 
+.items-filter select:disabled {
+  color: var(--color-text-secondary);
+  background-color: var(--color-background);
+  cursor: not-allowed;
+}
+
 /* Clear filters */
 .clear-filters-button {
   min-height: 40px;

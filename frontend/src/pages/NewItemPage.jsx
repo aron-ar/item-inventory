@@ -118,7 +118,7 @@ function NewItemPage() {
         purchaseDate: formData.purchaseDate || null,
       }
 
-      await createItem(currentUser.id, itemData)
+      await createItem(itemData)
 
       navigate('/items')
     } catch (err) {

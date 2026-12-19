@@ -98,7 +98,8 @@ frontend/
 │   │   └── layout/
 │   │       └── AppLayout.jsx
 │   ├── context/
-│   │   └── UserContext.jsx
+│   │   ├── UserProvider.jsx
+│   │   └── userContext.js
 │   ├── pages/
 │   ├── services/
 │   ├── App.css
@@ -239,25 +240,25 @@ Initial data is prepared through `initialData.js`.
 
 ## 8. Users and Permissions
 
-The public landing page at `/` introduces the product and its benefits. The
-`/login` page selects an existing demo profile and `/register` creates a demo
-profile. The workspace opens at `/dashboard` after selection or creation.
-Logging out returns to the landing page. Public item links remain available
-through `/shared/:token` without selecting a profile.
+The public landing page at `/` introduces the product and its benefits.
+`/register` creates an account using an email and password, and `/login`
+authenticates it. The workspace opens at `/dashboard` after authentication.
+Sessions use an HttpOnly cookie; `/reactivate` restores a reversibly disabled
+account. The profile page allows updating account details and deactivation.
+Public item links remain available through `/shared/:token` without signing in.
 
-The MVP includes several demo users to test collaboration features. The
-workspace also provides a selector to switch between them. The selected profile
-is remembered for the current browser tab session.
-
-**Important:** Profile selection and creation are academic demonstration
-features. They do not verify identity or provide real password-based accounts.
+Passwords are stored as scrypt hashes with per-account salts. Session tokens
+are random and only their hashes are persisted in the backend `sessions`
+collection. Existing demo profiles are migrated as disabled accounts without
+deleting their inventory; they cannot sign in until a separate account-claim
+flow is added.
 
 Access permissions are managed by the backend. The main rules include:
 
 - Users can access their own inventory.
 - Access to items owned by other users depends on sharing permissions.
 - Group management operations depend on the user's role.
-- Public links allow users to view items without selecting a demo user, but only in read-only mode.
+- Public links allow unauthenticated read-only access to the shared item.
 
 ## 9. MVP Scope and Limitations
 
@@ -265,7 +266,7 @@ The project is designed to demonstrate the core features of personal inventory m
 
 Its current limitations include:
 
-- No real user authentication.
+- Session storage uses the JSON file and is intended for a single backend instance.
 - No traditional database.
 - Data persistence depends on JSON files.
 - No image storage for inventory items.
@@ -277,7 +278,6 @@ These limitations represent potential opportunities for future development.
 
 Possible directions for future versions of the project include:
 
-- Implementing user authentication and real account management.
 - Migrating JSON-based persistence to a database.
 - Adding image storage for inventory items.
 - Improving inventory search and analysis capabilities.

@@ -29,8 +29,16 @@
 }
 .profile-card h2 { margin: 14px 0 3px; font-size: 25px; letter-spacing: -.04em; overflow-wrap: anywhere; }
 .profile-subtitle { margin-bottom: 22px; font-size: 14px; }
-.profile-fields { margin: 0 0 22px; padding: 16px; border: 1px solid var(--color-border); border-radius: 12px; background: #f7faf6; }
-.profile-fields dt { color: var(--color-text-secondary); font-size: 13px; }
-.profile-fields dd { margin: 5px 0 0; font-weight: 650; overflow-wrap: anywhere; }
+.profile-form { display: grid; gap: 10px; margin: 20px 0 28px; }
+.profile-form label { font-size: 14px; font-weight: 700; }
+.profile-form input { width: 100%; min-height: 44px; border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 10px 12px; }
+.profile-form button, .profile-deactivate button { width: fit-content; min-height: 42px; border: 0; border-radius: var(--radius-md); padding: 0 16px; font-weight: 700; cursor: pointer; }
+.profile-form button { background: var(--color-primary); color: #fff; }
+.profile-deactivate { border-top: 1px solid var(--color-border); padding-top: 18px; margin-bottom: 22px; }
+.profile-deactivate h3 { margin: 0 0 8px; }
+.profile-deactivate p, .profile-error, .profile-message { line-height: 1.5; }
+.profile-error { color: #a12a24; }
+.profile-message { color: var(--color-primary); }
+.profile-deactivate button { background: #a12a24; color: #fff; }
 .profile-back { display: inline-flex; align-items: center; gap: 8px; color: var(--color-primary); font-weight: 700; }
 .profile-back:hover { text-decoration: underline; text-underline-offset: 3px; }

@@ -20,14 +20,14 @@ import ProfilePage from './pages/ProfilePage'
 
 function WorkspaceRoutes() {
   const { currentUser, loading, error } = useUser()
-  if (loading) return <p>Loading profiles...</p>
-  if (error) return <p>Unable to load demo profiles: {error}</p>
-  return currentUser ? <Outlet /> : <Navigate to="/" replace />
+  if (loading) return <p>Loading account...</p>
+  if (error) return <p>Unable to load your account: {error}</p>
+  return currentUser ? <Outlet /> : <Navigate to="/login" replace />
 }
 
 function PublicEntry({ children }) {
   const { currentUser, loading } = useUser()
-  if (loading) return <p>Loading workspace...</p>
+  if (loading) return <p>Loading account...</p>
   return currentUser ? <Navigate to="/dashboard" replace /> : children
 }
 
@@ -38,6 +38,7 @@ function App() {
       <Route path="/" element={<PublicEntry><LandingPage /></PublicEntry>} />
       <Route path="/login" element={<PublicEntry><EntryPage /></PublicEntry>} />
       <Route path="/register" element={<PublicEntry><EntryPage registration /></PublicEntry>} />
+      <Route path="/reactivate" element={<PublicEntry><EntryPage reactivation /></PublicEntry>} />
 
       <Route element={<WorkspaceRoutes />}>
       <Route element={<AppLayout />}>

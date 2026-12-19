@@ -31,8 +31,8 @@ function DashboardPage() {
         setDashboardError(null)
 
         const [items, groups] = await Promise.all([
-          getItems(currentUser.id),
-          getGroups(currentUser.id),
+          getItems(),
+          getGroups(),
         ])
 
         // Calculo de indicadores
@@ -61,7 +61,7 @@ function DashboardPage() {
   }, [currentUser?.id])
 
   if (userLoading) {
-    return <main className="dashboard-page">Loading users...</main>
+    return <main className="dashboard-page">Loading account...</main>
   }
 
   if (userError) {
@@ -69,7 +69,7 @@ function DashboardPage() {
   }
 
   if (!currentUser) {
-    return <main className="dashboard-page">No demo users available.</main>
+    return <main className="dashboard-page">No active account. Please sign in.</main>
   }
 
   if (loadingData) {

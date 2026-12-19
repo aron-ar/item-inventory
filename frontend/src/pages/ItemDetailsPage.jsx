@@ -72,7 +72,7 @@ function ItemDetailsPage() {
 
       let data
       try {
-        data = await getItemById(currentUser.id, id)
+        data = await getItemById(id)
         if (ignore) return
         setItem(data)
       } catch (err) {
@@ -88,7 +88,7 @@ function ItemDetailsPage() {
 
       async function loadNotes() {
         try {
-          const notesData = await getNotes(currentUser.id, id)
+          const notesData = await getNotes(id)
           if (!ignore) setNotes(notesData)
         } catch (err) {
           if (!ignore) setNoteError(err.message)
@@ -101,7 +101,7 @@ function ItemDetailsPage() {
         setLoadingSharing(true)
         try {
           const [groupsData, sharesData] = await Promise.all([
-            getGroups(currentUser.id), getShares(currentUser.id, { itemId: id }),
+            getGroups(), getShares({ itemId: id }),
           ])
           if (!ignore) {
             setGroups(groupsData)
@@ -117,7 +117,7 @@ function ItemDetailsPage() {
       async function loadPublicLink() {
         setLoadingPublicLink(true)
         try {
-          const link = await getActivePublicLink(currentUser.id, id)
+          const link = await getActivePublicLink(id)
           if (!ignore) setPublicLink(link)
         } catch (err) {
           if (!ignore) setPublicLinkError(err.message)
@@ -147,13 +147,11 @@ function ItemDetailsPage() {
 
     try {
       await createItemShare(
-        currentUser.id,
         id,
         selectedGroupId
       )
 
       const updatedShares = await getShares(
-        currentUser.id,
         { itemId: id }
       )
 
@@ -181,7 +179,7 @@ function ItemDetailsPage() {
 
     try {
       // Solicita eliminación
-      await removeItemShare(currentUser.id, shareId)
+      await removeItemShare(shareId)
 
       setShares((previousShares) =>
         previousShares.filter((share) => share.id !== shareId)
@@ -203,7 +201,7 @@ function ItemDetailsPage() {
 
     try {
       // Crea un enlace publico
-      const result = await createPublicLink(currentUser.id, id)
+      const result = await createPublicLink(id)
 
       setPublicLink(result)
       setPublicLinkMessage('Public link created successfully.')
@@ -231,7 +229,7 @@ function ItemDetailsPage() {
 
 
     try {
-      await revokePublicLink(currentUser.id, publicLink.id)
+      await revokePublicLink(publicLink.id)
 
       setPublicLink(null)
       setPublicLinkMessage('Public link revoked successfully.')
@@ -270,7 +268,7 @@ function ItemDetailsPage() {
     setError('')
 
     try {
-      await deleteItem(currentUser.id, id)
+      await deleteItem(id)
       navigate('/items')
     } catch (err) {
       setError(err.message)
@@ -287,12 +285,12 @@ function ItemDetailsPage() {
     setNoteError('')
 
     try {
-      await addNote(currentUser.id, id, {
+      await addNote(id, {
         content: noteContent,
         rating: noteRating,
       })
       // Actualiza historial
-      const updatedNotes = await getNotes(currentUser.id, id)
+      const updatedNotes = await getNotes(id)
       setNotes(updatedNotes)
 
       setNoteContent('')

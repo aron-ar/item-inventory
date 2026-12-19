@@ -18,11 +18,17 @@ function ItemsPage() {
   const [categories, setCategories] = useState([])
   // Texto de busqueda
   const [searchTerm, setSearchTerm] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('')
+  const [selectedParentCategory, setSelectedParentCategory] = useState('')
+  const [selectedSubcategory, setSelectedSubcategory] = useState('')
   const [selectedCondition, setSelectedCondition] = useState('')
   const [selectedDecision, setSelectedDecision] = useState('')
   // Criterio de ordenamiento inicial
   const [sortBy, setSortBy] = useState('name-asc')
+
+  const parentCategories = categories.filter((category) => !category.parentId)
+  const subcategories = categories.filter(
+    (category) => category.parentId === selectedParentCategory
+  )
 
   // Filtrar items
   const filteredItems = items.filter((item) => {
@@ -34,7 +40,15 @@ function ItemsPage() {
 
     //Filtrar por categoria
     const matchesCategory =
-      !selectedCategory || item.categoryId === selectedCategory
+      !selectedParentCategory ||
+      (selectedSubcategory
+        ? item.categoryId === selectedSubcategory
+        : item.categoryId === selectedParentCategory ||
+          categories.some(
+            (category) =>
+              category.id === item.categoryId &&
+              category.parentId === selectedParentCategory
+          ))
 
     // Filtrar por condición
     const matchesCondition =
@@ -93,7 +107,7 @@ function ItemsPage() {
         setError(null)
 
         const [data, categoriesData] = await Promise.all([
-          getItems(currentUser.id), getCategories(),
+          getItems(), getCategories(),
         ])
 
         if (isActive) {
@@ -118,9 +132,9 @@ function ItemsPage() {
     }
   }, [currentUser?.id])
 
-  if (userLoading) return <main className="page">Loading users...</main>
+  if (userLoading) return <main className="page">Loading account...</main>
   if (userError) return <main className="page">Error: {userError}</main>
-  if (!currentUser) return <main className="page">No demo user available.</main>
+  if (!currentUser) return <main className="page">No active account.</main>
   if (loading) {
     return <main className="page">Loading items...</main>
   }
@@ -154,33 +168,44 @@ function ItemsPage() {
 
         <div className="items-filters">
           <div className="items-filter">
-            <label>Category</label>
+            <label htmlFor="main-category-filter">Main category</label>
             <select
-              value={selectedCategory}
-              onChange={(event) => setSelectedCategory(event.target.value)}
+              id="main-category-filter"
+              value={selectedParentCategory}
+              onChange={(event) => {
+                setSelectedParentCategory(event.target.value)
+                setSelectedSubcategory('')
+              }}
             >
               <option value="">All categories</option>
 
-              {categories
-                .filter((category) => !category.parentId)
-                .map((parentCategory) => (
-                  <optgroup key={parentCategory.id} label={parentCategory.name}>
-                    <option value={parentCategory.id}>
-                      {parentCategory.name}
-                    </option>
+              {parentCategories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+          </div>
 
-                    {categories
-                      .filter(
-                        (category) => category.parentId === parentCategory.id
-                      )
-                      .map((subcategory) => (
-                        // key: Permite reconocer qué elemento corresponde a cada registro
-                        <option key={subcategory.id} value={subcategory.id}>
-                          — {subcategory.name}
-                        </option>
-                      ))}
-                  </optgroup>
-                ))}
+          <div className="items-filter">
+            <label htmlFor="subcategory-filter">Subcategory</label>
+            <select
+              id="subcategory-filter"
+              value={selectedSubcategory}
+              onChange={(event) => setSelectedSubcategory(event.target.value)}
+              disabled={!selectedParentCategory || subcategories.length === 0}
+            >
+              <option value="">
+                {selectedParentCategory
+                  ? 'All subcategories'
+                  : 'Select a main category first'}
+              </option>
+
+              {subcategories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -235,7 +260,8 @@ function ItemsPage() {
             className="clear-filters-button"
             onClick={() => {
               setSearchTerm('')
-              setSelectedCategory('')
+              setSelectedParentCategory('')
+              setSelectedSubcategory('')
               setSelectedCondition('')
               setSelectedDecision('')
               setSortBy('name-asc')

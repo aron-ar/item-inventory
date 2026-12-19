@@ -146,5 +146,15 @@ export async function getNotes(userId, itemId) {
       (a, b) =>
         new Date(a.createdAt).getTime() -
         new Date(b.createdAt).getTime()
-    );
+    )
+    .map((note) => {
+      const author = data.users.find(
+        (user) => user.id === note.authorId
+      );
+
+      return {
+        ...note,
+        authorName: author?.displayName ?? "Unknown user"
+      };
+    });
 }

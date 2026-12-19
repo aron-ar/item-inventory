@@ -1,50 +1,32 @@
 import { apiRequest } from '../api/apiClient'
 
 // Obtiene los grupos del usuario
-export function getGroups(userId) {
-  return apiRequest('/groups', {
-    headers: {
-      'X-User-Id': userId,
-    },
-  })
+export function getGroups() {
+  return apiRequest('/groups')
 }
 
 // Crea un grupo
-export function createGroup(userId, groupData) {
+export function createGroup(groupData) {
   return apiRequest('/groups', {
     method: 'POST',
-    headers: {
-      'X-User-Id': userId,
-    },
     body: JSON.stringify(groupData),
   })
 }
 
 // Consulta un grupo en específico
-export function getGroupById(userId, groupId) {
-  return apiRequest(`/groups/${groupId}`, {
-    headers: {
-      'X-User-Id': userId,
-    },
-  })
+export function getGroupById(groupId) {
+  return apiRequest(`/groups/${groupId}`)
 }
 
 // Invitaciones de un usuario
-export function getInvitations(userId) {
-  return apiRequest('/invitations', {
-    headers: {
-      'X-User-Id': userId,
-    },
-  })
+export function getInvitations() {
+  return apiRequest('/invitations')
 }
 
 // Crear una invitación
-export function createInvitation(userId, groupId, invitedUserId) {
+export function createInvitation(groupId, invitedUserId) {
   return apiRequest(`/groups/${groupId}/invitations`, {
     method: 'POST',
-    headers: {
-      'X-User-Id': userId,
-    },
     body: JSON.stringify({
       invitedUserId,
     }),
@@ -52,45 +34,36 @@ export function createInvitation(userId, groupId, invitedUserId) {
 }
 
 // Permite aceptar una invitación
-export function acceptInvitation(userId, invitationId) {
+export function acceptInvitation(invitationId) {
   return apiRequest(`/invitations/${invitationId}/accept`, {
     method: 'POST',
-    headers: {
-      'X-User-Id': userId,
-    },
   })
 }
 
 // Permite rechazar una invitación
-export function rejectInvitation(userId, invitationId) {
+export function rejectInvitation(invitationId) {
   return apiRequest(`/invitations/${invitationId}/reject`, {
     method: 'POST',
-    headers: {
-      'X-User-Id': userId,
-    },
   })
 }
 
 // Eliminar un miembro del grupo
-export function removeGroupMember(userId, groupId, targetUserId) {
+export function removeGroupMember(groupId, targetUserId) {
   return apiRequest(`/groups/${groupId}/members/${targetUserId}`, {
     method: 'DELETE',
-    headers: { 'X-User-Id': userId },
   })
 }
 
 // Actualizar datos de un grupo
-export function updateGroup(userId, groupId, groupData) {
+export function updateGroup(groupId, groupData) {
   return apiRequest(`/groups/${groupId}`, {
     method: 'PUT',
-    headers: { 'X-User-Id': userId },
     body: JSON.stringify(groupData),
   })
 }
 
-export function deleteGroup(userId, groupId) {
+export function deleteGroup(groupId) {
   return apiRequest(`/groups/${groupId}`, {
     method: 'DELETE',
-    headers: { 'X-User-Id': userId },
   })
 }

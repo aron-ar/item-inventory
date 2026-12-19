@@ -59,7 +59,7 @@ export default function ItemNotes({ notes, loadingNotes, noteContent, setNoteCon
                   <div className="note-card-header">
                     <div>
                       <strong>
-                        {note.authorName || note.authorId}
+                        {note.authorName || 'Unknown user'}
                       </strong>
                       <span>
                         {new Date(note.createdAt).toLocaleString()}

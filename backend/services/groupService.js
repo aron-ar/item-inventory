@@ -361,7 +361,7 @@ export async function createInvitation(userId, input) {
 
     // Verifica que el usuario invitado exista
     const invitedUserExists = data.users.some(
-      (user) => user.id === invitedUserId
+      (user) => user.id === invitedUserId && user.isActive
     );
 
     if (!invitedUserExists) {

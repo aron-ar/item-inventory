@@ -1,7 +1,7 @@
 import { apiRequest } from '../api/apiClient'
 
 // Obtine los registros de compartición
-export function getShares(userId, filters = {}) {
+export function getShares(filters = {}) {
   // Permite construir y gestionar parámetros de consulta de una URL
   const params = new URLSearchParams()
 
@@ -16,33 +16,28 @@ export function getShares(userId, filters = {}) {
   const query = params.toString()
   const endpoint = query ? `/shares?${query}` : '/shares'
 
-  return apiRequest(endpoint, {
-    headers: { 'X-User-Id': userId },
-  })
+  return apiRequest(endpoint)
 }
 
 // Crear una compartición con un grupo
-export function createItemShare(userId, itemId, groupId) {
+export function createItemShare(itemId, groupId) {
   return apiRequest('/shares', {
     method: 'POST',
-    headers: { 'X-User-Id': userId },
     body: JSON.stringify({ itemId, groupId }),
   })
 }
 
 // Elimina la compartición existente
-export function removeItemShare(userId, shareId) {
+export function removeItemShare(shareId) {
   return apiRequest(`/shares/${shareId}`, {
     method: 'DELETE',
-    headers: { 'X-User-Id': userId },
   })
 }
 
 // Crea un link publico
-export function createPublicLink(userId, itemId) {
+export function createPublicLink(itemId) {
   return apiRequest('/public-links', {
     method: 'POST',
-    headers: { 'X-User-Id': userId },
     body: JSON.stringify({ itemId }),
   })
 }
@@ -55,19 +50,13 @@ export function getPublicItem(token) {
 
 
 // Revocar un link publico
-export function revokePublicLink(userId, linkId) {
+export function revokePublicLink(linkId) {
   return apiRequest(`/public-links/${linkId}`, {
     method: 'DELETE',
-    headers: { 'X-User-Id': userId },
   })
 }
 
 // Obtinene el link activo
-export function getActivePublicLink(userId, itemId) {
-  return apiRequest(
-    `/public-links?itemId=${encodeURIComponent(itemId)}`,
-    {
-      headers: { 'X-User-Id': userId },
-    }
-  )
+export function getActivePublicLink(itemId) {
+  return apiRequest(`/public-links?itemId=${encodeURIComponent(itemId)}`)
 }

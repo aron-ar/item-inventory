@@ -17,6 +17,11 @@ test('deleting a group preserves items and other group relationships', async () 
     const { deleteGroup } = await import(pathToFileURL(join(root, 'services/groupService.js')).href)
     await initializeData()
     await updateData(data => {
+      data.users.push(
+        { id: 'user-001', displayName: 'Owner', email: null, passwordSalt: null, passwordHash: null, isActive: false, deactivatedAt: null },
+        { id: 'user-002', displayName: 'Member', email: null, passwordSalt: null, passwordHash: null, isActive: false, deactivatedAt: null },
+        { id: 'user-003', displayName: 'Invited', email: null, passwordSalt: null, passwordHash: null, isActive: false, deactivatedAt: null }
+      )
       data.groups.push({ id: 'g1', ownerId: 'user-001' }, { id: 'g2', ownerId: 'user-001' })
       data.items.push({ id: 'i1', ownerId: 'user-001' })
       data.groupMembers.push({ id: 'm1', groupId: 'g1', userId: 'user-002' })

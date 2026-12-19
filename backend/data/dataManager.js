@@ -1,17 +1,21 @@
 // Permite trabajar con archivos utilizando operaciones asíncronas basadas en promesas
 import { readFile, writeFile, rename } from "node:fs/promises";
+import { resolve } from "node:path";
 // Convierte una URL de archivo en una ruta que el sistema operativo puede utilizar
 import { fileURLToPath } from "node:url";
 // Se utiliza para generar los datos iniciales cuando todavía no existe el archivo data.json
 import { createInitialData } from "./initialData.js";
 
 //Ubicación de data.json
-const DATA_FILE = fileURLToPath(new URL("../data.json", import.meta.url));
+const DATA_FILE = process.env.INVENTORY_DATA_FILE
+  ? resolve(process.env.INVENTORY_DATA_FILE)
+  : fileURLToPath(new URL("../data.json", import.meta.url));
 const TEMP_FILE = `${DATA_FILE}.tmp`;
 
 // Nombres de las colecciones que deben existir dentro de data.json
 const REQUIRED_COLLECTIONS = [
   "users",
+  "sessions",
   "items",
   "groups",
   "groupMembers",
@@ -100,6 +104,52 @@ function validateData(data) {
     }
   }
 
+  const emails = new Set();
+  for (const user of data.users) {
+    if (user.email !== null && user.email !== undefined) {
+      if (typeof user.email !== "string" || user.email !== user.email.toLowerCase()) {
+        throw new Error("Invalid data: user email must be normalized.");
+      }
+
+      if (emails.has(user.email)) {
+        throw new Error(`Invalid data: duplicate email "${user.email}".`);
+      }
+      emails.add(user.email);
+    }
+
+    if (typeof user.isActive !== "boolean") {
+      throw new Error(`Invalid data: user "${user.id}" must have an active status.`);
+    }
+
+    if (
+      user.isActive &&
+      (
+        typeof user.email !== "string" ||
+        typeof user.passwordSalt !== "string" ||
+        typeof user.passwordHash !== "string"
+      )
+    ) {
+      throw new Error(`Invalid data: active user "${user.id}" must have credentials.`);
+    }
+  }
+
+  const sessionHashes = new Set();
+  for (const session of data.sessions) {
+    if (
+      typeof session.tokenHash !== "string" ||
+      !/^[a-f0-9]{64}$/.test(session.tokenHash) ||
+      typeof session.expiresAt !== "string" ||
+      Number.isNaN(Date.parse(session.expiresAt))
+    ) {
+      throw new Error(`Invalid data: session "${session.id}" is invalid.`);
+    }
+
+    if (sessionHashes.has(session.tokenHash)) {
+      throw new Error("Invalid data: duplicate session token hash.");
+    }
+    sessionHashes.add(session.tokenHash);
+  }
+
   // Validar los IDs de todas las colecciones
   for (const collection of REQUIRED_COLLECTIONS) {
     assertUniqueIds(data[collection], collection);
@@ -116,6 +166,7 @@ function validateData(data) {
 
   // items.ownerId <-> users.id
   assertReference(data.items, "ownerId", userIds, "items");
+  assertReference(data.sessions, "userId", userIds, "sessions");
   // groups.ownerId <->  users.id
   assertReference(data.groups, "ownerId", userIds, "groups");
 
@@ -247,9 +298,37 @@ function validateData(data) {
 // Lee data.json, convvierte su contenido a un objeto JS y validar estructura
 async function readDataFile() {
   const content = await readFile(DATA_FILE, "utf-8");
-  const data = JSON.parse(content);
+  const data = migrateLegacyData(JSON.parse(content));
 
   return validateData(data);
+}
+
+function migrateLegacyData(data) {
+  let migrated = false;
+
+  if (!Array.isArray(data.sessions)) {
+    data.sessions = [];
+    migrated = true;
+  }
+
+  if (Array.isArray(data.users)) {
+    for (const user of data.users) {
+      if (typeof user.isActive !== "boolean") {
+        user.email = null;
+        user.passwordSalt = null;
+        user.passwordHash = null;
+        user.isActive = false;
+        user.deactivatedAt = null;
+        migrated = true;
+      }
+    }
+  }
+
+  if (migrated) {
+    Object.defineProperty(data, "__migrated", { value: true, enumerable: false });
+  }
+
+  return data;
 }
 
 // Recibe un objeto JavaScript y lo guarda en data.json
@@ -268,6 +347,12 @@ async function saveDataFile(data) {
 export async function initializeData() {
   try {
     const data = await readDataFile();
+
+    if (data.__migrated) {
+      await saveDataFile(data);
+      console.log("Legacy demo profiles were disabled; existing inventory data was preserved.");
+      return data;
+    }
 
     console.log("Data file loaded successfully.");
     return data;

@@ -42,8 +42,8 @@ function GroupsPage() {
         setError(null)
 
         const [groupsData, invitationsData] = await Promise.all([
-          getGroups(currentUser.id),
-          getInvitations(currentUser.id),
+          getGroups(),
+          getInvitations(),
         ])
 
         if (ignore) return
@@ -77,15 +77,15 @@ function GroupsPage() {
       setSuccessMessage('')
 
       if (action === 'accept') {
-        await acceptInvitation(currentUser.id, invitationId)
+        await acceptInvitation(invitationId)
       } else {
-        await rejectInvitation(currentUser.id, invitationId)
+        await rejectInvitation(invitationId)
       }
 
       // Actualiza datos
       const [groupsData, invitationsData] = await Promise.all([
-        getGroups(currentUser.id),
-        getInvitations(currentUser.id),
+        getGroups(),
+        getInvitations(),
       ])
 
       setGroups(groupsData)
@@ -127,7 +127,7 @@ function GroupsPage() {
       setError(null)
       setSuccessMessage('')
 
-      const response = await createGroup(currentUser.id, {
+      const response = await createGroup({
         name,
         description,
       })
@@ -149,10 +149,10 @@ function GroupsPage() {
   }
 
   if (userLoading) {
-    return <main className="page">Loading users...</main>
+    return <main className="page">Loading account...</main>
   }
   if (userError) return <main className="page">Error: {userError}</main>
-  if (!currentUser) return <main className="page">No demo user available.</main>
+  if (!currentUser) return <main className="page">No active account.</main>
   if (loading) {
     return <main className="page">Loading groups...</main>
   }
@@ -231,12 +231,19 @@ function GroupsPage() {
       {invitations.length > 0 && (
         <section className="invitations-section">
           <div className="group-invitations-section">
-            <h2>Pending Invitations</h2>
-            <span>{invitations.length}</span>
+            <div className="invitations-header">
+              <div>
+                <h2>Pending Invitations</h2>
+                <p>Review the invitations to join a group.</p>
+              </div>
+              <span className="invitation-count" aria-label={`${invitations.length} pending invitations`}>
+                {invitations.length}
+              </span>
+            </div>
 
             <div className="group-members-list">
               {invitations.map((invitation) => (
-                <article className="group-member-card" key={invitation.id}>
+                <article className="group-member-card invitation-card" key={invitation.id}>
                   <div className="invitation-info">
                     <h3>{invitation.groupName}</h3>
                     <p>Invited by {invitation.invitedByDisplayName}</p>

@@ -57,7 +57,7 @@ function EditItemPage() {
             // Obtiene información del item y categorias
             try {
                 const [item, categoryData] = await Promise.all([
-                    getItemById(currentUser.id, id),
+                    getItemById(id),
                     getCategories(),
                 ])
 
@@ -163,12 +163,7 @@ function EditItemPage() {
                 purchaseDate: formData.purchaseDate || null,
             }
 
-            await updateItem(
-                currentUser.id,
-                id,
-                itemData,
-                expectedUpdatedAt
-            )
+            await updateItem(id, itemData, expectedUpdatedAt)
 
             navigate(`/items/${id}`)
         } catch (err) {

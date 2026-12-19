@@ -1,18 +1,3 @@
-const demoUsers = [
-  {
-    id: "user-001",
-    displayName: "User1"
-  },
-  {
-    id: "user-002",
-    displayName: "User2"
-  },
-  {
-    id: "user-003",
-    displayName: "User3"
-  }
-];
-
 const categoryDefinitions = [
   {
     id: "vehicles",
@@ -123,22 +108,6 @@ const categoryDefinitions = [
     ]
   },
   {
-    id: "clothing-and-fashion",
-    name: "Clothing and Fashion",
-    subcategories: [
-      "T-shirts and Tops",
-      "Pants",
-      "Outerwear",
-      "Footwear",
-      "Bags and Luggage",
-      "Dresses and Jumpsuits",
-      "Sportswear",
-      "Swimwear",
-      "Underwear and Socks",
-      "Sleepwear and Loungewear"
-    ]
-  },
-  {
     id: "toys-and-games",
     name: "Toys and Games",
     subcategories: [
@@ -189,34 +158,6 @@ const categoryDefinitions = [
       "Stamps",
       "Sports Memorabilia",
       "Antiques"
-    ]
-  },
-  {
-    id: "food-and-grocery",
-    name: "Food and Grocery",
-    subcategories: [
-      "Pantry and Dry Goods",
-      "Fresh Fruits and Vegetables",
-      "Dairy and Eggs",
-      "Meat and Seafood",
-      "Beverages",
-      "Snacks and Confectionery",
-      "Frozen Foods",
-      "Bakery",
-      "Condiments and Sauces",
-      "Spices and Seasonings",
-      "Healthy Foods",
-      "Baby Food"
-    ]
-  },
-  {
-    id: "health-and-medicine",
-    name: "Health and Medicine",
-    subcategories: [
-      "Medications",
-      "First Aid",
-      "Medical Devices",
-      "Vitamins and Supplements"
     ]
   },
   {
@@ -273,13 +214,9 @@ function createCategories() {
 
 // Construye y devuelve la estructura inicial completa que necesita el backend.
 export function createInitialData() {
-  const createdAt = new Date().toISOString();
-
   return {
-    users: demoUsers.map((user) => ({
-      ...user,
-      createdAt
-    })),
+    users: [],
+    sessions: [],
     items: [],
     groups: [],
     groupMembers: [],

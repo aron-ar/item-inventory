@@ -58,9 +58,9 @@ function GroupDetailsPage() {
         setError(null)
 
         const [groupData, invitationsData, sharesData] = await Promise.all([
-          getGroupById(currentUser.id, id),
-          getInvitations(currentUser.id),
-          isMembersPage ? Promise.resolve([]) : getShares(currentUser.id, { groupId: id }),
+          getGroupById(id),
+          getInvitations(),
+          isMembersPage ? Promise.resolve([]) : getShares({ groupId: id }),
         ])
 
         if (ignore) return
@@ -80,7 +80,7 @@ function GroupDetailsPage() {
         // Obtiene información de objetos compartidos
         const sharedItemsData = await Promise.all(
           sharesData.map((share) =>
-            getItemById(currentUser.id, share.itemId)
+            getItemById(share.itemId)
           )
         )
 
@@ -111,9 +111,9 @@ function GroupDetailsPage() {
       setError(null)
       setSuccessMessage('')
 
-      await createInvitation(currentUser.id, id, selectedUserId)
+      await createInvitation(id, selectedUserId)
 
-      const invitationsData = await getInvitations(currentUser.id)
+      const invitationsData = await getInvitations()
 
       const groupPendingInvitations = invitationsData.filter(
         (invitation) =>
@@ -144,9 +144,9 @@ function GroupDetailsPage() {
       setError(null)
       setSuccessMessage('')
 
-      await removeGroupMember(currentUser.id, id, member.userId)
+      await removeGroupMember(id, member.userId)
 
-      const updatedGroup = await getGroupById(currentUser.id, id)
+      const updatedGroup = await getGroupById(id)
       setGroup(updatedGroup)
 
       setSuccessMessage(`${member.displayName} was removed from the group.`)
@@ -175,12 +175,12 @@ function GroupDetailsPage() {
       setSavingChanges(true)
       setError(null)
 
-      await updateGroup(currentUser.id, id, {
+      await updateGroup(id, {
         name: editName.trim(),
         description: editDescription.trim()
       })
 
-      const updatedGroup = await getGroupById(currentUser.id, id)
+      const updatedGroup = await getGroupById(id)
       setGroup(updatedGroup)
       setIsEditing(false)
       setSuccessMessage('Group updated successfully.')
@@ -203,7 +203,7 @@ function GroupDetailsPage() {
       setLeavingGroup(true)
       setError(null)
 
-      await removeGroupMember(currentUser.id, id, currentUser.id)
+      await removeGroupMember(id, currentUser.id)
 
       navigate('/groups', {
         state: { successMessage: `You left "${group.name}".` }
@@ -231,7 +231,7 @@ function GroupDetailsPage() {
     setDeletingGroup(true)
     setError(null)
     try {
-      await deleteGroup(currentUser.id, id)
+      await deleteGroup(id)
       navigate('/groups')
     } catch (err) {
       setError(err.message)

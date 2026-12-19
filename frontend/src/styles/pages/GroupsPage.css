@@ -264,6 +264,84 @@
   font-size: 14px;
 }
 
+.invitations-section .group-invitations-section {
+  margin-bottom: 32px;
+  border-color: #dce9df;
+  background: linear-gradient(135deg, #fff 0%, #f8fbf8 100%);
+}
+
+.invitations-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.invitations-header h2 {
+  margin: 0;
+}
+
+.invitations-header p {
+  margin: 6px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.invitation-count {
+  min-width: 36px;
+  height: 36px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #cfe2d4;
+  border-radius: 50%;
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.invitations-section .group-members-list {
+  gap: 10px;
+}
+
+.invitations-section .group-member-card {
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
+  background: #fff;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.invitations-section .group-member-card:hover {
+  border-color: #b7cec0;
+  box-shadow: var(--shadow-md);
+}
+
+.invitation-info {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.invitation-info h3 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 16px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.invitation-info p,
+.invitation-info > span {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
 /* Invitation form */
 .group-invitation-form {
   display: flex;
@@ -342,6 +420,24 @@
 
   .group-invitations-section {
     padding: 20px;
+  }
+
+  .invitations-section .group-invitations-section {
+    padding: 20px;
+  }
+
+  .invitations-section .group-member-card {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .invitations-section .invitation-actions {
+    width: 100%;
+  }
+
+  .invitations-section .invitation-actions button {
+    flex: 1;
   }
 
   .group-invitation-form {

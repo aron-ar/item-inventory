@@ -26,18 +26,31 @@ import {
   getPublicItemByToken
 } from "./services/sharingService.js";
 import { addNote, getNotes } from "./services/noteService.js";
-import { createDemoUser } from "./services/userService.js";
+import {
+  deactivateAccount,
+  getUserDirectory,
+  loginAccount,
+  reactivateAccount,
+  registerAccount,
+  revokeSession,
+  updateUserProfile
+} from "./services/authService.js";
+import { authenticateRequest, getSessionToken } from "./authMiddleware.js";
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT || 3000);
+const HOST = process.env.HOST || "127.0.0.1";
 
 // Server espera a que termine la inicialización de los datos
 await initializeData();
 
 // Centraliza la forma en que el servidor devuelve respuestas al frontend: construir respuestas HTTP
-function sendJson(res, statusCode, data) {
+function sendJson(res, statusCode, data, headers = {}) {
   // Establece el código de estado y las cabeceras HTTP
   res.writeHead(statusCode, {
-    "Content-Type": "application/json; charset=utf-8"
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    ...headers
   });
 
   res.end(JSON.stringify(data));
@@ -48,17 +61,45 @@ function sendJson(res, statusCode, data) {
 function sendError(res, error) {
   // Catalogo de errores
   const errorMap = {
-    USER_ID_REQUIRED: {
-      statusCode: 400,
-      message: "A valid user identifier is required."
+    AUTH_REQUIRED: {
+      statusCode: 401,
+      message: "Sign in to continue."
     },
-    INVALID_DEMO_USER: {
-      statusCode: 400,
-      message: "Enter a profile name of up to 60 characters."
+    SESSION_EXPIRED: {
+      statusCode: 401,
+      message: "Your session has expired. Sign in again."
     },
-    DEMO_USER_EXISTS: {
+    INVALID_REGISTRATION: {
+      statusCode: 400,
+      message: "Provide valid registration details."
+    },
+    INVALID_EMAIL: {
+      statusCode: 400,
+      message: "Enter a valid email address."
+    },
+    INVALID_DISPLAY_NAME: {
+      statusCode: 400,
+      message: "Display name must be between 1 and 60 characters."
+    },
+    INVALID_PASSWORD: {
+      statusCode: 400,
+      message: "Password must be between 8 and 128 characters."
+    },
+    INVALID_CREDENTIALS: {
+      statusCode: 401,
+      message: "Email or password is incorrect."
+    },
+    ACCOUNT_DISABLED: {
+      statusCode: 403,
+      message: "This account is disabled. Reactivate it to continue."
+    },
+    EMAIL_ALREADY_REGISTERED: {
       statusCode: 409,
-      message: "A demo profile with this name already exists."
+      message: "An account with this email already exists."
+    },
+    INVALID_PROFILE: {
+      statusCode: 400,
+      message: "Provide a display name or email to update."
     },
     REQUEST_BODY_REQUIRED: {
       statusCode: 400,
@@ -175,6 +216,10 @@ function sendError(res, error) {
     VERSION_CONFLICT: {
       statusCode: 409,
       message: "The item has been modified. Please reload it and try again."
+    },
+    REQUEST_BODY_TOO_LARGE: {
+      statusCode: 413,
+      message: "The request body is too large."
     }
   };
 
@@ -202,7 +247,7 @@ function sendError(res, error) {
       message: mappedError.message,
       ...(Array.isArray(error.details) ? { details: error.details } : {})
     }
-  });
+  }, errorCode === "SESSION_EXPIRED" ? { "Set-Cookie": sessionCookie("", 0) } : {});
 }
 
 
@@ -218,32 +263,53 @@ async function handleRequest(req, res, callback) {
 
 // Identifica al usuario de la solicitud
 function getUserId(req) {
-  // Obtiene el valor del encabezado HTTP
-  const userId = req.headers["x-user-id"];
-
-  // Verifica valor y que no tenga espacios
-  if (
-    typeof userId !== "string" ||
-    userId.trim() === ""
-  ) {
-    throw new Error("USER_ID_REQUIRED");
+  if (!req.user) {
+    throw new Error("AUTH_REQUIRED");
   }
-  // Devuelve el identificador
-  return userId.trim();
+  return req.user.id;
 }
 
+function sessionCookie(token, maxAgeSeconds) {
+  const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+  return `inventory_session=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAgeSeconds}${secure}`;
+}
+
+function isPublicRoute(req) {
+  const url = new URL(req.url, "http://localhost");
+  return (
+    (req.method === "POST" && [
+      "/api/auth/register",
+      "/api/auth/login",
+      "/api/auth/logout",
+      "/api/auth/reactivate"
+    ].includes(url.pathname)) ||
+    (req.method === "GET" && url.pathname === "/api/categories") ||
+    (req.method === "GET" && /^\/api\/public-links\/[^/]+$/.test(url.pathname))
+  );
+}
 
 // Leer el cuerpo de una solicitud
 function readRequestBody(req) {
   return new Promise((resolve, reject) => {
     let body = "";
+    let bodySize = 0;
+    let tooLarge = false;
 
     // Recibe fragmentos de la solicitud
     req.on("data", (chunk) => {
+      bodySize += chunk.length;
+      if (bodySize > 1024 * 1024) {
+        tooLarge = true;
+        return;
+      }
       body += chunk;
     });
 
     req.on("end", () => {
+      if (tooLarge) {
+        reject(new Error("REQUEST_BODY_TOO_LARGE"));
+        return;
+      }
       if (body.trim() === "") {
         reject(new Error("REQUEST_BODY_REQUIRED"));
         return;
@@ -271,6 +337,66 @@ const server = createServer((req, res) => {
 
   // Gestiona todas las solicitudes y errores de forma centralizada
   handleRequest(req, res, async () => {
+    if (req.url.startsWith("/api/") && !isPublicRoute(req)) {
+      await authenticateRequest(req);
+    }
+
+    if (req.method === "POST" && req.url === "/api/auth/register") {
+      const result = await registerAccount(await readRequestBody(req));
+      sendJson(res, 201, { success: true, data: result.user }, {
+        "Set-Cookie": sessionCookie(result.token, 7 * 24 * 60 * 60)
+      });
+      return;
+    }
+
+    if (req.method === "POST" && req.url === "/api/auth/login") {
+      const result = await loginAccount(await readRequestBody(req));
+      sendJson(res, 200, { success: true, data: result.user }, {
+        "Set-Cookie": sessionCookie(result.token, 7 * 24 * 60 * 60)
+      });
+      return;
+    }
+
+    if (req.method === "POST" && req.url === "/api/auth/reactivate") {
+      const result = await reactivateAccount(await readRequestBody(req));
+      sendJson(res, 200, { success: true, data: result.user }, {
+        "Set-Cookie": sessionCookie(result.token, 7 * 24 * 60 * 60)
+      });
+      return;
+    }
+
+    if (req.method === "POST" && req.url === "/api/auth/logout") {
+      await revokeSession(getSessionToken(req));
+      sendJson(res, 200, { success: true, data: null }, {
+        "Set-Cookie": sessionCookie("", 0)
+      });
+      return;
+    }
+
+    if (req.method === "GET" && req.url === "/api/auth/me") {
+      sendJson(res, 200, { success: true, data: req.user });
+      return;
+    }
+
+    if (req.method === "GET" && req.url === "/api/users") {
+      const users = await getUserDirectory(getUserId(req));
+      sendJson(res, 200, { success: true, data: users });
+      return;
+    }
+
+    if (req.method === "PATCH" && req.url === "/api/users/me") {
+      const user = await updateUserProfile(getUserId(req), await readRequestBody(req));
+      sendJson(res, 200, { success: true, data: user });
+      return;
+    }
+
+    if (req.method === "DELETE" && req.url === "/api/users/me") {
+      await deactivateAccount(getUserId(req));
+      sendJson(res, 200, { success: true, data: null }, {
+        "Set-Cookie": sessionCookie("", 0)
+      });
+      return;
+    }
 
     // Crea un nuevo item.
     if (req.method === "POST" && req.url === "/api/items") {
@@ -722,25 +848,6 @@ const server = createServer((req, res) => {
       return;
     }
 
-    // Obtener usuarios demo
-    if (req.method === "POST" && req.url === "/api/users") {
-      const user = await createDemoUser(await readRequestBody(req));
-      sendJson(res, 201, { success: true, data: user });
-      return;
-    }
-
-    // Obtener usuarios demo
-    if (req.method === "GET" && req.url === "/api/users") {
-      const data = await getData();
-
-      sendJson(res, 200, {
-        success: true,
-        data: data.users
-      });
-
-      return;
-    }
-
     // Endpoint no enconotrados
     sendJson(res, 404, {
       success: false,
@@ -755,6 +862,6 @@ const server = createServer((req, res) => {
 });
 
 // Iniciar el servidor HTTP
-server.listen(PORT, () => {
-  console.log(`Backend running at http://localhost:${PORT}`);
+server.listen(PORT, HOST, () => {
+  console.log(`Backend running at http://${HOST}:${PORT}`);
 });

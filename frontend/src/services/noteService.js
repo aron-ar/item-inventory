@@ -2,24 +2,14 @@
 import { apiRequest } from '../api/apiClient'
 
 // Obtiene las notas del objeto
-export function getNotes(userId, itemId) {
-  return apiRequest(
-    `/notes?itemId=${encodeURIComponent(itemId)}`,
-    {
-      headers: {
-        'X-User-Id': userId,
-      },
-    }
-  )
+export function getNotes(itemId) {
+  return apiRequest(`/notes?itemId=${encodeURIComponent(itemId)}`)
 }
 
 // Agregar una nota
-export function addNote(userId, itemId, noteData) {
+export function addNote(itemId, noteData) {
   return apiRequest('/notes', {
     method: 'POST',
-    headers: {
-      'X-User-Id': userId,
-    },
     body: JSON.stringify({
       itemId,
       content: noteData.content,

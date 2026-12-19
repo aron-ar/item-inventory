@@ -4,6 +4,7 @@ export async function apiRequest(endpoint, options = {}) {
   // fetch: permite realizar solicitudes HTTP
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     ...options,
+    credentials: options.credentials || 'same-origin',
     headers: {
       'Content-Type': 'application/json',
       ...options.headers,
@@ -24,6 +25,10 @@ export async function apiRequest(endpoint, options = {}) {
     error.status = response.status
     error.code = responseData?.error?.code || responseData?.code
     error.details = responseData?.error?.details
+
+    if (response.status === 401 && error.code === 'SESSION_EXPIRED') {
+      window.dispatchEvent(new Event('auth:expired'))
+    }
 
     throw error
   }

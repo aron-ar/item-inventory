@@ -80,6 +80,27 @@
 }
 .entry-card input:hover, .entry-card select:hover { border-color: var(--color-primary); }
 .entry-card input:focus-visible, .entry-card select:focus-visible { border-color: var(--color-primary); }
+.entry-password-field { position: relative; width: 100%; }
+.entry-card .entry-password-field input { padding-right: 48px; }
+.entry-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  background: transparent;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.entry-password-toggle:hover { color: var(--color-primary); background: var(--color-primary-light); }
+.entry-password-toggle:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+.entry-password-toggle:disabled { cursor: not-allowed; }
 .entry-card form .landing-button { margin-top: 8px; width: 100%; min-height: 46px; }
 .entry-card .entry-switch { font-size: 14px; margin: 22px 0 0; }
 .entry-switch a { color: var(--color-primary); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

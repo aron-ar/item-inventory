@@ -1,42 +1,41 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useUser } from '../context/userContext.js'
-import { createDemoUser } from '../services/userService'
 import LandingIcon from '../components/landing/LandingIcon'
 import '../styles/pages/LandingPage.css'
 import '../styles/pages/EntryPage.css'
 
-export default function EntryPage({ registration = false }) {
-  const { users, loading, error, setCurrentUser, addUser } = useUser()
+export default function EntryPage({ registration = false, reactivation = false }) {
+  const { loading, error: loadError, authMessage, login, register, reactivate } = useUser()
   const navigate = useNavigate()
-  const [selectedId, setSelectedId] = useState('')
-  const [name, setName] = useState('')
+  const [displayName, setDisplayName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
 
-  function enter(event) {
+  async function submit(event) {
     event.preventDefault()
-    const user = users.find(profile => profile.id === selectedId)
-    if (!user) {
-      setFormError('Select a demo profile first.')
-      return
-    }
-    setCurrentUser(user)
-    navigate('/dashboard', { replace: true })
-  }
-
-  async function register(event) {
-    event.preventDefault()
-    if (!name.trim()) {
-      setFormError('Enter a profile name.')
-      return
-    }
-    setSaving(true)
     setFormError('')
+
+    if (registration && password !== confirmPassword) {
+      setFormError('Passwords do not match.')
+      return
+    }
+
+    setSaving(true)
     try {
-      const user = await createDemoUser(name)
-      addUser(user)
-      setCurrentUser(user)
+      const credentials = { email, password }
+      if (registration) {
+        await register({ ...credentials, displayName })
+      } else if (reactivation) {
+        await reactivate(credentials)
+      } else {
+        await login(credentials)
+      }
       navigate('/dashboard', { replace: true })
     } catch (err) {
       setFormError(err.message)
@@ -44,6 +43,12 @@ export default function EntryPage({ registration = false }) {
       setSaving(false)
     }
   }
+
+  const title = registration
+    ? 'Create your account'
+    : reactivation
+      ? 'Reactivate your account'
+      : 'Log in to your workspace'
 
   return <div className="landing entry-page">
     <header className="landing-header">
@@ -70,32 +75,64 @@ export default function EntryPage({ registration = false }) {
       </aside>
       <div className="entry-card">
         <div className="landing-kicker">WORKSPACE ACCESS</div>
-        <h1>{registration ? 'Create a demo profile' : 'Log in to your workspace'}</h1>
+        <h1>{title}</h1>
         <p>{registration
-          ? 'Add a profile for the academic inventory demonstration.'
-          : 'Choose an existing demo profile to open its inventory.'}</p>
-        {error && <p role="alert" className="entry-error">{error}</p>}
-        <form onSubmit={registration ? register : enter}>
-          {registration ? <>
-            <label htmlFor="profile-name">Profile name</label>
-            <input id="profile-name" value={name} onChange={e => setName(e.target.value)}
-              maxLength={60} required placeholder="e.g. Alex" disabled={saving} />
-          </> : <>
-            <label htmlFor="profile-select">Demo profile</label>
-            <select id="profile-select" value={selectedId} onChange={e => setSelectedId(e.target.value)} required disabled={loading}>
-              <option value="">{loading ? 'Loading profiles...' : 'Select a profile'}</option>
-              {users.map(user => <option key={user.id} value={user.id}>{user.displayName}</option>)}
-            </select>
+          ? 'Create an account to start organizing your inventory.'
+          : reactivation
+            ? 'Sign in with your credentials to restore your account.'
+            : 'Sign in with your email and password.'}</p>
+        {authMessage && <p role="status" className="entry-error">{authMessage}</p>}
+        {loadError && <p role="alert" className="entry-error">{loadError}</p>}
+        <form onSubmit={submit}>
+          {registration && <>
+            <label htmlFor="display-name">Display name</label>
+            <input id="display-name" value={displayName} onChange={event => setDisplayName(event.target.value)}
+              maxLength={60} required autoComplete="name" disabled={saving} />
+          </>}
+          <label htmlFor="account-email">Email</label>
+          <input id="account-email" type="email" value={email} onChange={event => setEmail(event.target.value)}
+            maxLength={254} required autoComplete="email" disabled={saving} />
+          <label htmlFor="account-password">Password</label>
+          <div className="entry-password-field">
+            <input id="account-password" type={showPassword ? 'text' : 'password'} value={password}
+              onChange={event => setPassword(event.target.value)} minLength={8} maxLength={128}
+              required autoComplete={registration ? 'new-password' : 'current-password'} disabled={saving} />
+            <button type="button" className="entry-password-toggle"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}
+              disabled={saving}>
+              <LandingIcon name={showPassword ? 'eyeOff' : 'eye'} size={20} />
+            </button>
+          </div>
+          {registration && <>
+            <label htmlFor="confirm-password">Confirm password</label>
+            <div className="entry-password-field">
+              <input id="confirm-password" type={showConfirmPassword ? 'text' : 'password'} value={confirmPassword}
+                onChange={event => setConfirmPassword(event.target.value)} minLength={8} maxLength={128}
+                required autoComplete="new-password" disabled={saving} />
+              <button type="button" className="entry-password-toggle"
+                aria-label={showConfirmPassword ? 'Hide confirmation password' : 'Show confirmation password'}
+                aria-pressed={showConfirmPassword} onClick={() => setShowConfirmPassword(value => !value)}
+                disabled={saving}>
+                <LandingIcon name={showConfirmPassword ? 'eyeOff' : 'eye'} size={20} />
+              </button>
+            </div>
           </>}
           {formError && <p role="alert" className="entry-error">{formError}</p>}
-          <button className="landing-button" disabled={saving || loading || Boolean(error)}>
-            {saving ? 'Creating...' : registration ? 'Create profile' : 'Continue'} <LandingIcon name="arrow" size={18} />
+          <button className="landing-button" disabled={saving || loading || Boolean(loadError)}>
+            {saving ? 'Please wait...' : registration ? 'Create account' : reactivation ? 'Reactivate account' : 'Log in'}
+            <LandingIcon name="arrow" size={18} />
           </button>
         </form>
-        <p className="entry-switch">{registration ? 'Already have a demo profile?' : 'Need a demo profile?'}{' '}
-          <Link to={registration ? '/login' : '/register'}>{registration ? 'Log in' : 'Create one'}</Link>
+        <p className="entry-switch">
+          {registration ? 'Already have an account?' : 'Need an account?'}{' '}
+          <Link to={registration ? '/login' : '/register'}>{registration ? 'Log in' : 'Register'}</Link>
         </p>
-        <div className="entry-notice">Academic demo · Profiles are shared on this instance and do not use passwords.</div>
+        {!registration && !reactivation && (
+          <p className="entry-switch">
+            Deactivated your account? <Link to="/reactivate">Reactivate it</Link>
+          </p>
+        )}
       </div>
     </main>
   </div>

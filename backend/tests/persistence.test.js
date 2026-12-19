@@ -16,13 +16,23 @@ test('FR-15 persists changes, rejects inconsistent data and serializes writes', 
     const url = pathToFileURL(join(root, 'data/dataManager.js')).href
     const { initializeData, getData, updateData } = await import(url)
     await initializeData()
-    await updateData(data => { data.users[0].displayName = 'Test user' })
+    await updateData(data => {
+      data.users.push({
+        id: 'user-001',
+        displayName: 'Test user',
+        email: null,
+        passwordSalt: null,
+        passwordHash: null,
+        isActive: false,
+        deactivatedAt: null
+      })
+    })
     const output = execFileSync(process.execPath, ['--input-type=module', '-e',
       `import { getData } from ${JSON.stringify(url)}; console.log((await getData()).users[0].displayName)`
     ], { encoding: 'utf8' })
     assert.equal(output.trim(), 'Test user')
     await assert.rejects(updateData(data => { data.users.push({ id: data.users[0].id }) }))
-    assert.equal((await getData()).users.length, 3)
+    assert.equal((await getData()).users.length, 1)
     await Promise.all(Array.from({ length: 5 }, () => updateData(data => {
       data.users[0].displayName += '!'
     })))
