@@ -3,15 +3,39 @@ import LandingIcon from '../components/landing/LandingIcon'
 import '../styles/pages/LandingPage.css'
 
 const benefits = [
-  { icon: 'layers', title: 'Everything in its place', text: 'Keep belongings organized by category, location and condition in one inventory.' },
-  { icon: 'search', title: 'Find what you own', text: 'Search your items and check where they are before buying something again.' },
-  { icon: 'users', title: 'Share with your circle', text: 'Give family or neighbors access to shared items and keep a history of notes.' },
+  { icon: 'layers', title: 'Your own inventory', text: 'Keep your belongings in a personal inventory, organized by category, condition and usual location.' },
+  { icon: 'users', title: 'Share by choice', text: 'Invite housemates to a group and choose which belongings to share. Each item stays with its owner.' },
+  { icon: 'note', title: 'Keep everyone informed', text: 'See who owns a shared item, where to find it and what updates have been recorded in its notes.' },
 ]
 
 const steps = [
-  ['01', 'Create your account', 'Sign up securely with your email and password.'],
-  ['02', 'Add your belongings', 'Record the details that matter, including location and condition.'],
-  ['03', 'Organize and share', 'Find items quickly and share selected records with a group.'],
+  ['01', 'Create your profile', 'Open your personal workspace and start your own inventory.'],
+  ['02', 'Add your belongings', 'Record details such as the name, usual location and condition of each item.'],
+  ['03', 'Invite and share', 'Create a group for your home, invite your housemates and share selected items.'],
+]
+
+const plans = [
+  {
+    name: 'Free',
+    description: 'Personal inventory and everyday collaboration.',
+    features: [
+      'Unlimited personal inventory and item management',
+      'Basic search, filters and usual locations',
+      'Notes, history and public links',
+      'Limited group creation, members and shared items',
+    ],
+  },
+  {
+    name: 'Premium',
+    description: 'Expanded capacity and additional tools.',
+    features: [
+      'Everything included in Free',
+      'Unlimited group creation and expanded group capacity',
+      'Data export and advanced reports',
+      'Custom reminders and advanced classification',
+      'Advanced backups, recovery and expanded storage',
+    ],
+  },
 ]
 
 function Brand() {
@@ -73,10 +97,12 @@ export default function LandingPage() {
         <nav aria-label="Landing navigation">
           <a href="#benefits">Benefits</a>
           <a href="#how-it-works">How it works</a>
+          <a href="#shared-home">Shared homes</a>
+          <a href="#plans">Plans</a>
         </nav>
         <div className="landing-nav-actions">
           <Link className="landing-text-link" to="/login">Log in</Link>
-          <Link className="landing-button" to="/register">Create account</Link>
+          <Link className="landing-button" to="/register">Create profile</Link>
         </div>
       </div>
     </header>
@@ -84,14 +110,14 @@ export default function LandingPage() {
       <section className="landing-hero">
         <div className="landing-container landing-hero-grid">
           <div className="landing-hero-copy">
-            <div className="landing-kicker"><span /> PERSONAL INVENTORY</div>
-            <h1>Know what you own.<br /><strong>Find it when it matters.</strong></h1>
-            <p>Keep your belongings organized, know where they are, and share useful details with the people you trust.</p>
+            <div className="landing-kicker"><span /> FOR SHARED HOMES</div>
+            <h1>Your belongings.<br /><strong>Shared on your terms.</strong></h1>
+            <p>Personal Item Inventory helps students and housemates organize their own belongings and see the details of items they choose to share.</p>
             <div className="landing-hero-actions">
-              <Link className="landing-button" to="/login">Get started <LandingIcon name="arrow" size={19} /></Link>
+              <Link className="landing-button" to="/register">Create a profile <LandingIcon name="arrow" size={19} /></Link>
               <a className="landing-secondary" href="#benefits">Explore benefits</a>
             </div>
-            <div className="landing-caption">A simple workspace for personal and shared belongings.</div>
+            <div className="landing-caption">Made for student residences and shared rented homes.</div>
           </div>
           <div className="landing-visual"><InventoryIllustration /></div>
         </div>
@@ -100,8 +126,8 @@ export default function LandingPage() {
         <div className="landing-container">
           <div className="landing-section-heading">
             <div className="landing-kicker">THE BENEFITS</div>
-            <h2>Less searching, more clarity.</h2>
-            <p>For households and small groups who want a clearer picture of their belongings.</p>
+            <h2>Clarity for everyone at home.</h2>
+            <p>Keep personal records organized and useful information about shared belongings in one place.</p>
           </div>
           <div className="benefit-grid">
             {benefits.map(({ icon, title, text }) => <article className="benefit-card" key={title}>
@@ -109,6 +135,27 @@ export default function LandingPage() {
               <h3>{title}</h3><p>{text}</p>
             </article>)}
           </div>
+        </div>
+      </section>
+      <section id="shared-home" className="landing-section landing-home-example">
+        <div className="landing-container home-example-grid">
+          <div className="landing-section-heading">
+            <div className="landing-kicker">A SHARED HOME EXAMPLE</div>
+            <h2>Know whose it is and where to find it.</h2>
+            <p>A student shares a desk lamp with their housemates. The group can check its usual location and read updates, while the lamp remains in its owner’s inventory.</p>
+          </div>
+          <article className="home-example-card" aria-label="Illustrative shared item">
+            <div className="home-example-top">
+              <span className="benefit-icon"><LandingIcon name="box" /></span>
+              <span className="home-example-badge">Shared item</span>
+            </div>
+            <h3>Desk lamp</h3>
+            <dl>
+              <div><dt>Owner</dt><dd>Alex</dd></div>
+              <div><dt>Usual location</dt><dd>Study room</dd></div>
+            </dl>
+            <p className="home-example-note"><LandingIcon name="note" size={18} /> “Moved to the desk by the window.”</p>
+          </article>
         </div>
       </section>
       <section id="how-it-works" className="landing-section landing-steps">
@@ -124,10 +171,34 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+      <section id="plans" className="landing-section landing-plans">
+        <div className="landing-container">
+          <div className="landing-section-heading">
+            <div className="landing-kicker">PLANNED MEMBERSHIPS</div>
+            <h2>Free and Premium plans.</h2>
+            <p>The planned Freemium model keeps personal inventory and basic collaboration available to everyone.</p>
+          </div>
+          <div className="plan-grid">
+            {plans.map(plan => <article className="plan-card" key={plan.name}>
+              <h3>{plan.name}</h3>
+              <p>{plan.description}</p>
+              <ul>{plan.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
+            </article>)}
+          </div>
+          <aside className="plan-payment">
+            <LandingIcon name="users" size={24} />
+            <div>
+              <h3>Who pays for a group?</h3>
+              <p>The group creator would purchase Premium to expand the group’s member and shared-item capacity. Other members can stay on Free. Ownership of individual items remains unchanged.</p>
+              <p className="plan-disclaimer">Pricing, numerical limits and rules after a subscription expires are still being defined. Premium purchasing is not yet available.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
       <section className="landing-bottom">
         <div className="landing-container landing-cta">
-          <div><h2>Ready to organize your inventory?</h2><p>Create an account or sign in to open your workspace.</p></div>
-          <Link className="landing-button" to="/login">Get started <LandingIcon name="arrow" size={19} /></Link>
+          <div><h2>Ready to organize your inventory?</h2><p>Create a profile or log in to open your workspace.</p></div>
+          <Link className="landing-button" to="/register">Create a profile <LandingIcon name="arrow" size={19} /></Link>
         </div>
       </section>
     </main>
