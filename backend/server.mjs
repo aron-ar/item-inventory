@@ -40,6 +40,10 @@ import { authenticateRequest, getSessionToken } from "./authMiddleware.js";
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || "0.0.0.0";
 
+const FRONTEND_ORIGIN =
+  process.env.FRONTEND_ORIGIN ||
+  "https://sweet-darkslateblue-elk-88.hostingersite.com";
+
 // Server espera a que termine la inicialización de los datos
 await initializeData();
 
@@ -331,9 +335,29 @@ function readRequestBody(req) {
   });
 }
 
+function configureCors(req, res) {
+  const origin = req.headers.origin;
+
+  if (origin === FRONTEND_ORIGIN) {
+    res.setHeader("Access-Control-Allow-Origin", FRONTEND_ORIGIN);
+    res.setHeader("Access-Control-Allow-Credentials", "true");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    res.setHeader("Vary", "Origin");
+  }
+}
 
 // Creación del servidor y estructura del enrutamiento
 const server = createServer((req, res) => {
+
+  configureCors(req, res);
+
+  // Gestionar solicitudes preliminares de CORS
+  if (req.method === "OPTIONS") {
+    res.writeHead(204);
+    res.end();
+    return;
+  }
 
   // Gestiona todas las solicitudes y errores de forma centralizada
   handleRequest(req, res, async () => {

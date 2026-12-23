@@ -1,10 +1,10 @@
-const API_BASE_URL = '/api'
+const API_BASE_URL = 'https://solemn-mediumturquoise-walrus-79.hostingersite.com/api'
 
 export async function apiRequest(endpoint, options = {}) {
   // fetch: permite realizar solicitudes HTTP
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     ...options,
-    credentials: options.credentials || 'same-origin',
+    credentials: options.credentials || 'include',
     headers: {
       'Content-Type': 'application/json',
       ...options.headers,
