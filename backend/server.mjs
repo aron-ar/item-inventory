@@ -38,7 +38,7 @@ import {
 import { authenticateRequest, getSessionToken } from "./authMiddleware.js";
 
 const PORT = Number(process.env.PORT || 3000);
-const HOST = process.env.HOST || "127.0.0.1";
+const HOST = process.env.HOST || "0.0.0.0";
 
 // Server espera a que termine la inicialización de los datos
 await initializeData();
